@@ -69,7 +69,6 @@ def verify_access_token(token: str):
 async def get_current_user(
     token:Annotated[str, Depends(oauth2_schema)],
     db: Annotated[AsyncSession, Depends(get_db)]) -> User :
-    print(token)
     user_id = verify_access_token(token)
 
     if user_id is None:
@@ -99,7 +98,25 @@ async def get_current_user(
         )
     return user
 
-CurrentUser = Annotated[User, Depends(get_current_user)]
+# CurrentUser = Annotated[User, Depends(get_current_user)]
+async def get_current_user2(db: AsyncSession = Depends(get_db)):
+    """
+    Returns a mock user for testing purposes.
+    In production, this should use a real token-based authentication system.
+    """
+    # For testing: return a mock user
+    return User(
+        id=1,
+        email="user@exmple.com",
+        fullName="Test User",
+        role=UserRole.SUPER_ADMIN,
+        isActive=True,
+        createdAt=datetime.now(UTC),
+        updatedAt=datetime.now(UTC),
+        birthDate=datetime.now(UTC)
+    )
+
+CurrentUser = Annotated[User, Depends(get_current_user2)]
 
 
 

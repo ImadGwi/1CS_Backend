@@ -1,174 +1,134 @@
-from fastapi import APIRouter , Depends , HTTPException , Cookie , Response , status 
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi import APIRouter , Depends , Cookie , Response , status , UploadFile , File
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select , func
 from db.database import get_db
-from auth.auth import create_access_token , CurrentUser , hash_password , verify_password, verify_access_token
-from models.Users import User
-from schemas.auth import AuthResponse , Login , Register ,Token  , RefreshResponse
-# from schemas.auth import UserPublic
-from core.config import settings
-from datetime import timedelta
-from auth.auth import get_current_user
-import logging 
-from typing import Annotated
-logger = logging.getLogger(__name__)
+from auth.auth import CurrentUser , RoleChecker
+from schemas.auth import AuthResponse , Login , Register ,Token  , RefreshResponse , RegisterSuperAdmin  , UpdatePassword
+from schemas.user import UserPublic 
+from typing import Annotated , List  
 
+from services import auth
+from error.exceptions import BadRequestException
+from models.Users import UserRole , User
 router = APIRouter(
     prefix="",
     tags=["auth"]
 )
+allow_admins_only = RoleChecker([UserRole.ADMIN , UserRole.SUPER_ADMIN])
+
+@router.post(
+    "/register" ,
+    response_model=UserPublic , 
+    status_code=status.HTTP_201_CREATED,
+    description="Register (student or teacher) users must be admin or above"
+    )
+async def register(
+    current_user: Annotated[User , Depends(allow_admins_only)],
+    register: Register ,
+    db: AsyncSession = Depends(get_db)
+    ):
 
 
-# @router.post("/register" , response_model=UserPublic , status_code=status.HTTP_201_CREATED)
-# async def register(register: Register , db: AsyncSession = Depends(get_db)):
-#     query = select(User).where(User.username == register.username)
-#     result = await db.execute(query)
-#     user = result.scalar_one_or_none()
-#     if user:
-#         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST , detail="username is taken")
+    return await auth.registerService(current_user , register , db)
 
-#     new_user = User(
-#         username=register.username,
-#         email=register.email,
-#         password=hash_password(register.password),
-#         role=register.role
-#     )
-#     db.add(new_user)
-#     await db.commit()
-#     await db.refresh(new_user)
 
-#     return new_user
+@router.put(
+    "/update-password" ,   
+    status_code=status.HTTP_200_OK,
+    response_model=UserPublic,
+    description="Update password for current user"
+    )
+async def update_password(
+    current_user: CurrentUser,
+    update_password: UpdatePassword,
+    db: AsyncSession = Depends(get_db)
+    ):
+    return await auth.updatePasswordService(current_user , update_password , db)
+
+
+@router.post(
+    "/register-csv" ,   
+    status_code=status.HTTP_201_CREATED,
+    description="Register (student or teacher) users from a CSV file must be admin or above"
+    )
+async def register_csv_router(
+    # current_user: Annotated[User , Depends(allow_admins_only)],
+    current_user: CurrentUser,
+    register: UploadFile = File(...) ,
+    db: AsyncSession = Depends(get_db)
+    ):
+    return await auth.registerCsvService(current_user , register , db)
+
+
+
+@router.post(
+    "/register-super-admin" , 
+    response_model=UserPublic , 
+    status_code=status.HTTP_201_CREATED,
+    description="Register super admin "
+    )
+async def register_super_admin_router(
+    register: RegisterSuperAdmin ,
+     db: AsyncSession = Depends(get_db)
+     ):
+
+    if register.role != UserRole.SUPER_ADMIN:
+        raise BadRequestException("You are not authorized to register as super admin")
+
+    return await auth.registerSuperAdminService(register , db)
     
-@router.post("/login" , response_model=AuthResponse)
+@router.post(
+    "/login" ,
+    response_model=AuthResponse,
+    description="Login any user "
+        )
 async def login(
-    # form_data: Annotated[OAuth2PasswordRequestForm, Depends()], # Use Form data for Swagger
     login: Login ,
     response: Response ,
     db: AsyncSession = Depends(get_db),
     ):
-    query = select(User).where(User.username == login.username)
-    result = await db.execute(query)
-    user = result.scalar_one_or_none()
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED , 
-            detail="Incorrect username or password"
-            )
-    
-    if not verify_password(login.password, user.password):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED , 
-            detail="Incorrect username or password"
-            )
-    
-    access_token_expires = timedelta(
-        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+    return await auth.loginService(login , response , db)
+
+@router.get(
+    "/me" ,
+    response_model=UserPublic,
+    description="Get current user"
     )
-    access_token = create_access_token(data = 
-    {
-        "sub": str(user.id),
-        "role": user.role
-    }, 
-    expires_delta=access_token_expires)
+async def me(current_user: CurrentUser , db: AsyncSession = Depends(get_db)):
+    return current_user
 
-    refresh_token_expires = timedelta(
-        days=settings.REFRESH_TOKEN_EXPIRE_DAYS
+
+
+
+
+
+@router.post(
+    "/refresh" ,
+    response_model=RefreshResponse,
+    description="get new access token using refresh token"
     )
-    refresh_token = create_access_token(data = 
-    {
-        "sub": str(user.id),
-        "role": user.role
-    }, 
-    expires_delta=refresh_token_expires)
-
-    response.set_cookie(
-    key="refresh",  
-    value=refresh_token,
-    httponly=True,
-    secure=False,  # True in production (HTTPS)
-    samesite="strict",
-    max_age=60 * 60 * 24 * settings.REFRESH_TOKEN_EXPIRE_DAYS,
-    path="/"
-)
-    return AuthResponse(
-       token=Token(
-        access_token=access_token,
-        token_type="bearer"
-       ),
-        user=UserPublic(
-            id=user.id,
-            username=user.username,
-            email=user.email,
-            role=user.role,
-            isOnline=True
-        )
-            
-    )
-
-# @router.get("/me" , response_model=UserPublic)
-# async def me(current_user: CurrentUser , db: AsyncSession = Depends(get_db)):
-#     logger.info(f"User {current_user.username} is logged in")
-#     return current_user
-
-
-
-
-
-
-@router.post("/refresh" , response_model=RefreshResponse)
 async def refresh_token(
     response: Response,
     db: AsyncSession = Depends(get_db),
     refresh : Annotated[str | None , Cookie()] = None
-):
-    if not refresh:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, 
-            detail="Refresh token missing"
-        )
-    user_id = verify_access_token(refresh)
-
-
-    query = select(User).where(User.id == int(user_id))
-    result = await db.execute(query)
-    user = result.scalar_one_or_none()
-    
-    if not user:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, 
-            detail="User not found"
-        )
-    
-    access_token_expires = timedelta(
-        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
-    )
-    access_token = create_access_token(data = 
-    {
-        "sub": str(user.id),
-        "role": user.role
-    }, 
-    expires_delta=access_token_expires)
-
-    return RefreshResponse(
-        token=Token(
-            access_token=access_token, 
-            token_type="bearer"
-            )
-    )
+    ):
+    return await auth.refreshTokenService(response , db , refresh)
         
 
-@router.get("/logout")
+@router.get(
+    "/logout",
+    description="logout any user",
+    status_code=status.HTTP_200_OK
+    )
 async def logout(
     response: Response,
     db: AsyncSession = Depends(get_db),
-):
+    ):
     response.delete_cookie("refresh")
     return {"message": "Logged out successfully"}
     
 
 
-    
+
     
 
 

@@ -1,0 +1,21 @@
+email,password,fullName,role,birthDate,studentId,avgNote
+amine.benali@school.dz,pass1234,Amine Benali,student,2001-04-12T00:00:00,S001,15.2
+sarah.mansouri@school.dz,pass1234,Sarah Mansouri,student,2000-09-23T00:00:00,S002,14.8
+yacine.ferhat@school.dz,pass1234,Yacine Ferhat,student,2002-01-17T00:00:00,S003,13.9
+ines.bouzid@school.dz,pass1234,Ines Bouzid,student,2001-06-30T00:00:00,S004,16.1
+rayane.kaci@school.dz,pass1234,Rayane Kaci,student,1999-12-05T00:00:00,S005,12.7
+lina.zerrouki@school.dz,pass1234,Lina Zerrouki,student,2000-03-11T00:00:00,S006,15.9
+mehdi.belhadj@school.dz,pass1234,Mehdi Belhadj,student,2001-08-19T00:00:00,S007,14.3
+aya.guendouz@school.dz,pass1234,Aya Guendouz,student,2002-05-25T00:00:00,S008,13.5
+karim2.ouali@school.dz,pass1234,Karim Ouali,student,2000-10-14T00:00:00,S009,11.8
+nour.belabbes@school.dz,pass1234,Nour Belabbes,student,2001-02-09T00:00:00,S010,17.0
+bilal.haddad@school.dz,pass5678,Bilal Haddad,teacher,1984-07-18T00:00:00,,
+fatima.benabid@school.dz,pass5678,Fatima Benabid,teacher,1979-11-03T00:00:00,,
+adel.cheurfa@school.dz,pass5678,Adel Cheurfa,teacher,1988-01-27T00:00:00,,
+nadia.meziane@school.dz,pass5678,Nadia Meziane,teacher,1982-09-12T00:00:00,,
+samir.touati@school.dz,pass5678,Samir Touati,teacher,1975-04-21T00:00:00,,
+hakim.bouras@school.dz,pass9999,Hakim Bouras,admin,1980-06-15T00:00:00,,
+malika.bensalem@school.dz,pass9999,Malika Bensalem,admin,1986-02-28T00:00:00,,
+walid.rezag@school.dz,pass1234,Walid Rezag,student,2002-07-07T00:00:00,S011,14.0
+asma.belkhir@school.dz,pass1234,Asma Belkhir,student,2001-03-29T00:00:00,S012,15.6
+omar.bensaci@school.dz,pass1234,Omar Bensaci,student,2000-12-19T00:00:00,S013,13.2

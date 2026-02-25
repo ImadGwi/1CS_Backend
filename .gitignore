@@ -11,7 +11,7 @@ wheels/
 venv 
 
 # Environment variables
-.env
+# .env
 .env.local
 .env.*.local
 
@@ -52,3 +52,4 @@ temp/
 # Other
 *.bak
 *.orig
+*.txt

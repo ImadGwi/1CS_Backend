@@ -1,19 +1,46 @@
-from pydantic import BaseModel , ConfigDict , EmailStr ,Field
+from pydantic import BaseModel , ConfigDict , EmailStr ,Field , validator
 from typing import Optional
 from models.Users import UserRole
-
+from datetime import datetime
+from schemas.user import UserPublic
 class AuthBase(BaseModel):
-    username: str = Field(... , min_length=3 , max_length=50)
+    email: EmailStr = Field(...)
     password: str = Field(... , min_length=4)
+    
     model_config = ConfigDict(from_attributes=True)   
 
 
 class Login(AuthBase):
     pass
 
+
+class RegisterSuperAdmin(AuthBase):
+    confirmPassword: str = Field(...)
+    fullName: str = Field(...)
+    role: UserRole = Field(default=UserRole.SUPER_ADMIN)
+    birthDate: datetime
+
+
+    @validator("confirmPassword")
+    def confirm_password(cls, v, values):
+        if v != values["password"]:
+            raise ValueError("Passwords do not match")
+        return v
+
+
+    
 class Register(AuthBase):
-    email: EmailStr
+    fullName: str = Field(...)
     role: UserRole = Field(default=UserRole.STUDENT)
+    birthDate: datetime
+    studentId: Optional[str] = Field(default=None)
+    avgNote: Optional[float] = Field(default=None)
+
+    @validator("studentId", "avgNote", pre=True)
+    def empty_str_to_none(cls, v):
+        if v == "" or v is None:
+            return None
+        return v
 
 
 class Token(BaseModel):
@@ -22,8 +49,20 @@ class Token(BaseModel):
 
 class AuthResponse(BaseModel):
     token: Token
-    # user: UserPublic
+    user: UserPublic
 
 class RefreshResponse(BaseModel):
     token: Token
+
+
+class UpdatePassword(BaseModel):
+    oldPassword: str = Field(...)
+    newPassword: str = Field(...)
+    confirmPassword: str = Field(...)
+
+    @validator("confirmPassword")
+    def confirm_password(cls, v, values):
+        if v != values["newPassword"]:
+            raise ValueError("Passwords do not match")
+        return v
     

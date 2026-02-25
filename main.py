@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.exception_handlers import HTTPException ,request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 
 from  core.config import settings
@@ -11,9 +12,19 @@ from db.database import create_tables
 from contextlib import asynccontextmanager
 
 import routers
-
-
 import models
+
+
+from error.exceptions import AppException
+from error.handlers import (
+    validation_exception_handler,
+    integrity_error_handler,
+    # sqlalchemy_error_handler,
+    general_exception_handler
+)
+
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # 🔹 Startup logic
@@ -22,8 +33,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Job Story API",
-    description="Api to generate posts ",
+    title="PFE Managment API",
+    description="Api to manage PFE ",
     version="0.0.1",
     docs_url="/docs",
     redoc_url="/redoc",
@@ -42,6 +53,16 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(IntegrityError, integrity_error_handler)
+# app.add_exception_handler(SQLAlchemyError, sqlalchemy_error_handler)
+app.add_exception_handler(Exception, general_exception_handler)
+
+
+
+
+
 
 app.include_router(routers.auth.router ,prefix=settings.API_PREFIX) 
 
