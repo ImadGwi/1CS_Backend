@@ -30,12 +30,12 @@ async def integrity_error_handler(request: Request, exc: IntegrityError):
     )
 
 
-# async def sqlalchemy_error_handler(request: Request, exc: SQLAlchemyError):
-#     """Handle general SQLAlchemy errors"""
-#     return JSONResponse(
-#         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-#         content={"detail": "Database error occurred"}
-#     )
+async def sqlalchemy_error_handler(request: Request, exc: SQLAlchemyError):
+    """Handle general SQLAlchemy errors"""
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"detail": "Database error occurred"}
+    )
 
 
 async def general_exception_handler(request: Request, exc: Exception):

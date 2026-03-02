@@ -9,11 +9,15 @@ class UserPublic(BaseModel):
     email: EmailStr
     role: UserRole
     birthDate: datetime
+    isActive: bool
+    createdBy: Optional[int] = None
 
     model_config = ConfigDict(from_attributes=True)   
 
 
 class StudentPublic(UserPublic):
+    studentId: Optional[str] = None
+    groupId: Optional[int] = None
     promo: int
     avgNote: float | None
 
@@ -40,9 +44,32 @@ class UserUpdate(BaseModel):
 
 class UserPrivate(UserPublic):
     password: str
+
+
+
+class TeacherPublic(UserPublic):
+    rate: float
+    totalAssignedProjects: int
     
 
 
+class UserListItem(BaseModel):
+    id: int
+    fullName: str
+    email: str
+    role: UserRole
+    isActive: bool
+
+    studentId: str | None = None
+    promo: int | None = None
+    avgNote: float | None = None
+
+    rate: float | None = None
+    totalAssignedProjects: int | None = None
+
+    isSuperAdmin: bool | None = None
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 user_public_map = {

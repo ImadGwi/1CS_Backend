@@ -19,10 +19,12 @@ class NotFoundException(AppException):
 
 class InvalidCredentialsException(AppException):
     """Invalid authentication credentials"""
-    def __init__(self):
+    def __init__(self , detail : str = None):
+        if not detail:
+            detail = "Invalid credentials"
         super().__init__(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials"
+            detail=detail
         )
 
 
@@ -49,5 +51,5 @@ class ConflictException(AppException):
 
 class BadRequestException(AppException):
     """Bad request"""
-    def __init__(self, detail: str):
+    def __init__(self, detail: str  = "Bad request"):
         super().__init__(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)

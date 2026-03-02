@@ -1,7 +1,7 @@
 from fastapi import APIRouter , Depends , Cookie , Response , status , UploadFile , File
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.database import get_db
-from auth.auth import CurrentUser , RoleChecker
+from auth.auth import CurrentUser , RoleChecker , CurrentUser2
 from schemas.auth import AuthResponse , Login , Register ,Token  , RefreshResponse , RegisterSuperAdmin  , UpdatePassword
 from schemas.user import UserPublic 
 from typing import Annotated , List  
@@ -9,8 +9,9 @@ from typing import Annotated , List
 from services import auth
 from error.exceptions import BadRequestException
 from models.Users import UserRole , User
+
 router = APIRouter(
-    prefix="",
+    prefix="/auth",
     tags=["auth"]
 )
 allow_admins_only = RoleChecker([UserRole.ADMIN , UserRole.SUPER_ADMIN])
@@ -52,11 +53,11 @@ async def update_password(
     )
 async def register_csv_router(
     # current_user: Annotated[User , Depends(allow_admins_only)],
-    current_user: CurrentUser,
-    register: UploadFile = File(...) ,
+    current_user: CurrentUser2,
+    register_data: UploadFile = File(...) ,
     db: AsyncSession = Depends(get_db)
     ):
-    return await auth.registerCsvService(current_user , register , db)
+    return await auth.registerCsvService(current_user , register_data , db)
 
 
 

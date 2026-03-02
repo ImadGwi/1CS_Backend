@@ -1,0 +1,29 @@
+from db.database import Base
+from sqlalchemy.orm import Mapped, mapped_column, relationship 
+from sqlalchemy import String, Integer, Boolean, DateTime , Float , ForeignKey , CheckConstraint , Date 
+from datetime import datetime , date
+from typing import List, TYPE_CHECKING
+from enum import Enum
+
+if TYPE_CHECKING:
+    from models.Users import Student
+    from models.JoinReq import JoinReq
+
+
+class Group(Base):
+    __tablename__ = "groups"
+    id: Mapped[int] = mapped_column(primary_key=True , index=True , autoincrement=True)
+    title: Mapped[str] = mapped_column(String(60))
+    leaderId: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
+    
+    # topicId: Mapped[int] = mapped_column(Integer, ForeignKey("topics.id"))
+
+    # createdAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now())
+    # updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(), onupdate=datetime.now())
+
+
+    students: Mapped[List["Student"]] = relationship("Student",
+     back_populates="group" ,
+     foreign_keys="Student.groupId"
+    )
+    join_reqs: Mapped[List["JoinReq"]] = relationship("JoinReq", back_populates="group")

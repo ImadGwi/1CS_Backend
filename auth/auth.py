@@ -13,8 +13,8 @@ from sqlalchemy import select
 from core.config import settings
 from db.database import get_db
 from models.Users import User , UserRole
-import logging
-logger = logging.getLogger(__name__)
+
+from error.exceptions import UnauthorizedException  , NotFoundException , InvalidCredentialsException
 
 password_hash = PasswordHash.recommended()
 oauth2_schema = OAuth2PasswordBearer(tokenUrl="api/auth/login")
@@ -39,8 +39,17 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     else:
         expire = datetime.now(UTC) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
-    to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY.get_secret_value(), algorithm=settings.ALGORITHM)
+    to_encode.update(
+        {
+            "exp": expire , 
+            "created_at": datetime.now(UTC).isoformat()
+        }
+    )
+    encoded_jwt = jwt.encode(
+        to_encode, 
+        settings.SECRET_KEY.get_secret_value(), 
+        algorithm=settings.ALGORITHM
+    )
     
     return encoded_jwt
 
@@ -51,17 +60,13 @@ def verify_access_token(token: str):
         payload = jwt.decode(token, settings.SECRET_KEY.get_secret_value(), algorithms=[settings.ALGORITHM])
         user_id = payload.get("sub")
         if user_id is None:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, 
+            raise InvalidCredentialsException(
                 detail="Invalid authentication credentials",
-                headers={"WWW-Authenticate": "Bearer"},
             )
         return user_id
     except jwt.PyJWTError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, 
+        raise InvalidCredentialsException(
             detail="Invalid authentication credentials",
-            headers={"WWW-Authenticate": "Bearer"},
         )
 
 
@@ -72,18 +77,14 @@ async def get_current_user(
     user_id = verify_access_token(token)
 
     if user_id is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, 
+        raise NotFoundException(
             detail="Invalid authentication credentials",
-            headers={"WWW-Authenticate": "Bearer"},
         )
     try:
         user_id_int = int(user_id)
     except ValueError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, 
+        raise InvalidCredentialsException(
             detail="Invalid authentication credentials",
-            headers={"WWW-Authenticate": "Bearer"},
         )
     
     query = select(User).where(User.id == user_id_int)
@@ -91,10 +92,8 @@ async def get_current_user(
     user = result.scalar_one_or_none()
 
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, 
+        raise NotFoundException(
             detail="User Not found",
-            headers={"WWW-Authenticate": "Bearer"},
         )
     return user
 
@@ -116,7 +115,8 @@ async def get_current_user2(db: AsyncSession = Depends(get_db)):
         birthDate=datetime.now(UTC)
     )
 
-CurrentUser = Annotated[User, Depends(get_current_user2)]
+CurrentUser = Annotated[User, Depends(get_current_user)]
+CurrentUser2 = Annotated[User, Depends(get_current_user2)]
 
 
 
@@ -161,8 +161,7 @@ class RoleChecker:
     def __call__(self, current_user: CurrentUser):
         # Check if the user's role is in the list of allowed roles
         if current_user.role not in self.allowed_roles:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
+            raise UnauthorizedException(
                 detail=f"You do not have the necessary permissions to perform this action, need to be on of this roles : { ' ,'.join(self.allowed_roles)} ."
             )
         return current_user

@@ -1,0 +1,35 @@
+from fastapi import APIRouter, Depends , status 
+
+from sqlalchemy.ext.asyncio import AsyncSession
+from db.database import get_db
+
+from models.Users import User , UserRole
+from auth.auth import CurrentUser , RoleChecker
+
+from schemas.group import GroupCreate
+from services import group
+
+router = APIRouter(
+    tags=["group"],
+    prefix="/group",
+)
+allow_students = RoleChecker([UserRole.STUDENT])
+@router.post("" ,status_code=status.HTTP_201_CREATED, description="Create a new group")
+async def create_group_router(
+    body:GroupCreate,
+    current_user = Depends(allow_students),
+    db: AsyncSession = Depends(get_db),
+    ):
+
+    
+
+    return await group.createGroupService(body , current_user , db)
+
+
+@router.delete("/{groupId}" ,status_code=status.HTTP_200_OK, description="Delete a group")
+async def delete_group_router(
+    groupId: int,
+    current_user = Depends(allow_students),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await group.deleteGroupService(current_user , groupId, db)

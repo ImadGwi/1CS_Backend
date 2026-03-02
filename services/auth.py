@@ -4,9 +4,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import timedelta
 from auth.auth import create_access_token , verify_password , verify_access_token , CurrentUser , hash_password
 from core.config import settings
-from models.Users import User , Student , Teacher , Admin , UserRole
+from models.Users import User , Student , Teacher , Admin , UserRole , SuperAdmin
 from schemas.auth import Login , AuthResponse , Token , UserPublic , Register , RegisterSuperAdmin , UpdatePassword
-from error.exceptions import InvalidCredentialsException , NotFoundException ,  ConflictException
+from error.exceptions import InvalidCredentialsException , NotFoundException ,  ConflictException , UnauthorizedException
 
 
 async def loginService(login: Login , response: Response , db: AsyncSession):
@@ -17,9 +17,14 @@ async def loginService(login: Login , response: Response , db: AsyncSession):
     
     if not user:
         raise InvalidCredentialsException()
+
+    
     
     if not verify_password(login.password, user.password):
         raise InvalidCredentialsException()
+    
+    if not user.isActive:
+        raise UnauthorizedException("Your account is not activated")
     
     access_token_expires = timedelta(
         minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
@@ -60,7 +65,10 @@ async def loginService(login: Login , response: Response , db: AsyncSession):
             id=user.id,
             email=user.email,
             role=user.role,
-            birthDate=user.birthDate
+            birthDate=user.birthDate,
+            isActive=user.isActive,
+            createdBy=user.createdBy
+            
         )
             
     )
@@ -117,9 +125,9 @@ async def registerService(current_user: CurrentUser , register: Register , db: A
             password=hash_password(register.password),
             role=register.role,
             birthDate=register.birthDate,
-            # createdBy=current_user.id,
+            createdBy=current_user.id,
             avgNote=register.avgNote,
-            # studentId=register.studentId
+            studentId=register.studentId
         )
     else:
         new_user = Teacher(
@@ -128,7 +136,7 @@ async def registerService(current_user: CurrentUser , register: Register , db: A
             password=hash_password(register.password),
             role=register.role,
             birthDate=register.birthDate,
-            # createdBy=current_user.id
+            createdBy=current_user.id
         )
     db.add(new_user)
     await db.commit()
@@ -146,13 +154,13 @@ async def registerSuperAdminService(register: RegisterSuperAdmin , db: AsyncSess
     if user:
         raise ConflictException(resource="email")
 
-    new_user = Admin(
+    new_user = SuperAdmin(
         fullName=register.fullName,
         email=register.email,
         password=hash_password(register.password),
         role=register.role,
         birthDate=register.birthDate,
-        # createdBy=None
+        createdBy=None
     )
     db.add(new_user)
     await db.commit()
@@ -190,8 +198,9 @@ async def registerCsvService(current_user: CurrentUser , register: UploadFile , 
             # Delegate to registerService for creation + duplicate check
             new_user = await registerService(current_user=current_user, register=register_data, db=db)
             results.append({
-                "studentId": new_user.id,
                 "fullName": new_user.fullName,
+                "email": new_user.email,
+                "role": new_user.role,
                 "password": plain_password,
             })
         except ConflictException:

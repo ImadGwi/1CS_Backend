@@ -2,8 +2,11 @@ from db.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship 
 from sqlalchemy import String, Integer, Boolean, DateTime , Float , ForeignKey , CheckConstraint , Date 
 from datetime import datetime , date
-from typing import List
+from typing import List, TYPE_CHECKING
 from enum import Enum
+
+if TYPE_CHECKING:
+    from models.Group import Group
 
 class UserRole(str, Enum):
     SUPER_ADMIN = "super_admin"
@@ -31,7 +34,7 @@ class User(Base):
 
     role: Mapped[UserRole] = mapped_column(String(50))
 
-    # createdBy: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
+    createdBy: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
 
 
 
@@ -43,7 +46,20 @@ class User(Base):
     updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
-    
+    __mapper_args__ = {
+        "polymorphic_on": role,
+        "polymorphic_identity": "user",
+        "with_polymorphic": "*",
+    }
+
+class SuperAdmin(User):
+    __tablename__ = "super_admins"
+
+    id: Mapped[int] = mapped_column(ForeignKey("users.id") , primary_key=True )
+
+    __mapper_args__ = {
+        "polymorphic_identity": "super_admin",
+    }   
     
 
 
@@ -53,7 +69,7 @@ class Student(User):
 
     id: Mapped[int] = mapped_column(ForeignKey("users.id") , primary_key=True )
 
-    # studentId: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    studentId: Mapped[str] = mapped_column(String(30), unique=True, index=True)
 
 
     promo : Mapped[int] = mapped_column(Integer ,  default=datetime.now().year)
@@ -61,22 +77,17 @@ class Student(User):
     
     avgNote: Mapped[float | None] = mapped_column(Float, default=None)
 
+    groupId: Mapped[int] = mapped_column(Integer, ForeignKey("groups.id" , ondelete="SET NULL"), nullable=True)
+
+
+    group: Mapped["Group"] = relationship("Group", back_populates="students" , foreign_keys="Student.groupId")
+    join_reqs: Mapped[List["JoinReq"]] = relationship("JoinReq", back_populates="student")
 
     __mapper_args__ = {
         "polymorphic_identity": "student",
     }
 
     
-
-
-
-    # groupId: Mapped[int] = mapped_column(Integer, ForeignKey("groups.id"), nullable=True)
-
-
-
-
-    # group: Mapped["Group"] = relationship("Group", back_populates="students")
-
 
     
 class Teacher(User):
