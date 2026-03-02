@@ -40,6 +40,13 @@ class Settings(BaseSettings):
     REDIS_HOST: str | None = None
     REDIS_PORT: int | None = None
 
+   # --- Cloudinary ---
+    # CLOUDINARY_CLOUD_NAME: str
+    # CLOUDINARY_API_KEY: str
+    # CLOUDINARY_API_SECRET: str
+
+    CLOUDINARY_URL: str
+
     # ---------------------------------
     # Computed Property (clean & safe)
     # ---------------------------------

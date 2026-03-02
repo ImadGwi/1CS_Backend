@@ -19,7 +19,7 @@ from error.exceptions import AppException
 from error.handlers import (
     validation_exception_handler,
     integrity_error_handler,
-    # sqlalchemy_error_handler,
+    sqlalchemy_error_handler,
     general_exception_handler
 )
 
@@ -64,14 +64,19 @@ app.add_exception_handler(Exception, general_exception_handler)
 
 
 
+app.include_router(routers.document.router ,prefix=settings.API_PREFIX) 
+app.include_router(routers.group.router ,prefix=settings.API_PREFIX) 
 app.include_router(routers.auth.router ,prefix=settings.API_PREFIX) 
+app.include_router(routers.admin.router ,prefix=settings.API_PREFIX) 
+app.include_router(routers.reqJoin.router ,prefix=settings.API_PREFIX) 
+app.include_router(routers.uploadFile.router ,prefix=settings.API_PREFIX) 
 
 
 @app.get("/", tags=["root"])
 async def root():
-    return {"message": "Welcome to Job Story API"}
+    return {"message": "Welcome to PFE API"}
 
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("main:app", host=settings.HOST, port=settings.PORT ,reload=True) 
+    uvicorn.run("main:app", host=settings.HOST, port=settings.PORT ,reload=settings.DEBUG) 

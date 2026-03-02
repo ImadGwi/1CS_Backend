@@ -35,8 +35,11 @@ class Register(AuthBase):
     birthDate: datetime
     studentId: Optional[str] = Field(default=None)
     avgNote: Optional[float] = Field(default=None)
+    promo: Optional[int] = Field(default=None)
+    rate: Optional[float] = Field(default=None)
+    totalAssignedProjects: Optional[int] = Field(default=None)
 
-    @validator("studentId", "avgNote", pre=True)
+    @validator("studentId", "avgNote", "promo", "rate", "totalAssignedProjects", pre=True)
     def empty_str_to_none(cls, v):
         if v == "" or v is None:
             return None
