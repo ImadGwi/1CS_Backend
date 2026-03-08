@@ -3,3 +3,5 @@ from .Paginate import PaginationResult
 from .Group import Group
 from .JoinReq import JoinReq , JoinReqStatus , JoinReqType
 from .Document import Document
+from .Topic import Topic , TopicStatus
+from .Management import Management

@@ -7,12 +7,14 @@ from enum import Enum
 
 if TYPE_CHECKING:
     from models.Group import Group
+    from models.Topic import Topic
 
 class UserRole(str, Enum):
     SUPER_ADMIN = "super_admin"
     ADMIN = "admin"
     TEACHER = "teacher"
     STUDENT = "student"
+    COMPANY = "company"
 
 
 class User(Base):
@@ -45,6 +47,7 @@ class User(Base):
 
     updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+    topics: Mapped[List["Topic"]] = relationship("Topic", back_populates="owner", foreign_keys="Topic.createdBy")
 
     __mapper_args__ = {
         "polymorphic_on": role,
@@ -55,7 +58,7 @@ class User(Base):
 class SuperAdmin(User):
     __tablename__ = "super_admins"
 
-    id: Mapped[int] = mapped_column(ForeignKey("users.id") , primary_key=True )
+    id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True, use_existing_column=True)
 
     __mapper_args__ = {
         "polymorphic_identity": "super_admin",
@@ -64,10 +67,11 @@ class SuperAdmin(User):
 
 
 
+
 class Student(User):
     __tablename__ = "students"
 
-    id: Mapped[int] = mapped_column(ForeignKey("users.id") , primary_key=True )
+    id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True, use_existing_column=True)
 
     studentId: Mapped[str] = mapped_column(String(30), unique=True, index=True)
 
@@ -93,7 +97,7 @@ class Student(User):
 class Teacher(User):
     __tablename__ = "teachers"
 
-    id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True, use_existing_column=True)
 
 
     rate: Mapped[float] = mapped_column(Float, default=10)
@@ -106,19 +110,17 @@ class Teacher(User):
     }
 
 
-    
-   
-    
     # projects: Mapped[List["Project"]] = relationship("Project", back_populates="teacher")
 
     
 
 
 
+
 class Admin(User):
     __tablename__ = "admins"
 
-    id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True, use_existing_column=True)
 
 
     isSuperAdmin: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -131,4 +133,13 @@ class Admin(User):
     }
 
 
-   
+class Company(User):
+    __tablename__ = "companies"
+
+    id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True, use_existing_column=True)
+
+    companyName: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+
+    __mapper_args__ = {
+        "polymorphic_identity": "company",
+    }

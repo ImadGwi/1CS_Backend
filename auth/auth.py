@@ -93,7 +93,7 @@ async def get_current_user(
 
     if user is None:
         raise NotFoundException(
-            detail="User Not found",
+            resource="User",
         )
     return user
 
