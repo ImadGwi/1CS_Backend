@@ -10,9 +10,17 @@ from models.Users import Student
 
 from schemas.reqJoin import JoinReqResponse
 
-from error.exceptions import BadRequestException , NotFoundException , ConflictException
+from error.exceptions import BadRequestException , NotFoundException , ConflictException , UnauthorizedException
 
 
+def canAcceptOrRejectRequestJoin(reqJoin , current_user , group):
+    if reqJoin.reqType == JoinReqType.INVITE:
+        if reqJoin.studentId != current_user.id:
+            return False
+    elif reqJoin.reqType == JoinReqType.JOIN:
+        if group.leaderId != current_user.id:
+            return False
+    return True
 
 
 
@@ -34,9 +42,13 @@ async def sendRequestService(
     if not group:
         raise NotFoundException(resource="group")
 
+    if body.reqType == JoinReqType.JOIN:
+        if current_user.id != student.id:
+            raise UnauthorizedException(detail="You are not the student who sent this request")
+
     if body.reqType == JoinReqType.INVITE:
         if group.leaderId != current_user.id:
-            raise BadRequestException(message="You are not the leader of this group")   
+            raise UnauthorizedException(detail="You are not the leader of this group")   
         
     oldReq = await db.execute(select(JoinReq).where(JoinReq.studentId == body.studentId , JoinReq.groupId == body.groupId , JoinReq.status == JoinReqStatus.PENDING))
     oldReq = oldReq.scalar_one_or_none()
@@ -76,6 +88,16 @@ async def acceptRequestJoinService(
     if not group:
         raise NotFoundException(resource="group")
 
+    if not canAcceptOrRejectRequestJoin(reqJoin , current_user , group):
+        raise UnauthorizedException(detail="You can not accept this request")
+
+    if len(group.students) >= 4:
+        raise BadRequestException(detail="Group is full")
+
+    if reqJoin.student.groupId is not None:
+        raise BadRequestException(detail="Student already in a group")
+
+
     reqJoin.status = JoinReqStatus.ACCEPTED
 
     group.students.append(reqJoin.student)
@@ -96,6 +118,8 @@ async def rejectRequestJoinService(
     if not reqJoin or reqJoin.status != JoinReqStatus.PENDING:
         raise NotFoundException(resource="request join")
     
+    if not canAcceptOrRejectRequestJoin(reqJoin , current_user , group):
+        raise UnauthorizedException(detail="You can not reject this request")
 
     
 

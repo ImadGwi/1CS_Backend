@@ -1,6 +1,6 @@
 from db.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship 
-from sqlalchemy import String, Integer, Boolean, DateTime , Float , ForeignKey , CheckConstraint , Date 
+from sqlalchemy import String, Integer, DateTime , Float , ForeignKey 
 from datetime import datetime , date
 from typing import List, TYPE_CHECKING
 from enum import Enum
@@ -18,9 +18,11 @@ class Group(Base):
     
     # topicId: Mapped[int] = mapped_column(Integer, ForeignKey("topics.id"))
 
-    # createdAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now())
-    # updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now(), onupdate=datetime.now())
+    createdAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, onupdate=datetime.now )
 
+
+    #relationships
 
     students: Mapped[List["Student"]] = relationship("Student",
      back_populates="group" ,

@@ -57,7 +57,7 @@ async def register_csv_router(
     register_data: UploadFile = File(...) ,
     db: AsyncSession = Depends(get_db)
     ):
-    return await auth.registerCsvService(current_user , register_data , db)
+    return await auth.registerCsvService2(current_user , register_data , db)
 
 
 

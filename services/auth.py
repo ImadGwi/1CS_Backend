@@ -4,9 +4,75 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import timedelta
 from auth.auth import create_access_token , verify_password , verify_access_token , CurrentUser , hash_password
 from core.config import settings
-from models.Users import User , Student , Teacher , Admin , UserRole , SuperAdmin
+from models.Users import User , Student , Teacher , Admin , Company , UserRole , SuperAdmin
 from schemas.auth import Login , AuthResponse , Token , UserPublic , Register , RegisterSuperAdmin , UpdatePassword
 from error.exceptions import InvalidCredentialsException , NotFoundException ,  ConflictException , UnauthorizedException
+
+
+async def createUserNoCommitService(current_user: CurrentUser , register: Register , db: AsyncSession):
+    query = select(User).where(User.email == register.email)
+    result = await db.execute(query)
+    user = result.scalar_one_or_none()
+
+    if user:
+        raise ConflictException(resource="email")
+        
+
+    
+    if register.role == UserRole.STUDENT:
+        new_user = Student(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id,
+            avgNote=register.avgNote,
+            studentId=register.studentId
+        )
+    elif register.role == UserRole.TEACHER:
+        new_user = Teacher(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id
+        )
+    elif register.role == UserRole.ADMIN:
+        new_user = Admin(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id
+        )
+    elif register.role == UserRole.COMPANY:
+        new_user = Company(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id,
+            # using fullName as fallback for companyName if no specific field is provided
+            companyName=register.fullName 
+        )
+    else:
+        new_user = User(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id
+        )
+    db.add(new_user)
+    await db.commit()
+    await db.refresh(new_user)
+
+    return new_user
 
 
 async def loginService(login: Login , response: Response , db: AsyncSession):
@@ -14,7 +80,7 @@ async def loginService(login: Login , response: Response , db: AsyncSession):
     query = select(User).where(User.email == login.email)
     result = await db.execute(query)
     user = result.scalar_one_or_none()
-    
+
     if not user:
         raise InvalidCredentialsException()
 
@@ -129,8 +195,36 @@ async def registerService(current_user: CurrentUser , register: Register , db: A
             avgNote=register.avgNote,
             studentId=register.studentId
         )
-    else:
+    elif register.role == UserRole.TEACHER:
         new_user = Teacher(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id
+        )
+    elif register.role == UserRole.ADMIN:
+        new_user = Admin(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id
+        )
+    elif register.role == UserRole.COMPANY:
+        new_user = Company(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id,
+            companyName=register.fullName
+        )
+    else:
+        new_user = User(
             fullName=register.fullName,
             email=register.email,
             password=hash_password(register.password),
@@ -210,7 +304,7 @@ async def registerCsvService(current_user: CurrentUser , register: UploadFile , 
     return {"registered": results, "skipped": skipped}
 
 
-async def updatePasswordService(current_user :CurrentUser , update_password : UpdatePassword , db: AsyncSession):
+async def updatePasswordService2(current_user :CurrentUser , update_password : UpdatePassword , db: AsyncSession):
 
     query = select(User).where(User.id == current_user.id)
     result = await db.execute(query)
@@ -227,3 +321,52 @@ async def updatePasswordService(current_user :CurrentUser , update_password : Up
     await db.refresh(user)
 
     return user   
+
+
+async def registerCsvService2(
+    current_user: CurrentUser,
+    register: UploadFile,
+    db: AsyncSession
+):
+
+    import csv
+    import io
+    from pydantic import ValidationError
+
+    content = await register.read()
+    decoded = content.decode("utf-8-sig")
+
+    reader = csv.DictReader(io.StringIO(decoded))
+
+    registered = []
+    skipped = []
+    invalid_rows = []
+
+    for row in reader:
+
+        try:
+            register_data = Register(**row)
+        except ValidationError as e:
+            invalid_rows.append(row)
+            continue
+
+        try:
+            user = await createUserNoCommitService(
+                current_user=current_user,
+                register=register_data,
+                db=db
+            )
+
+            registered.append({
+                "fullName": user.fullName,
+                "email": user.email
+            })
+
+        except ConflictException:
+            skipped.append(register_data.email)
+
+    return {
+        "registered": registered,
+        "skipped": skipped,
+        "invalid_rows": invalid_rows
+    }
