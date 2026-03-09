@@ -1,5 +1,5 @@
 from pydantic import BaseModel , ConfigDict , EmailStr ,Field , validator
-from typing import Optional
+from typing import Optional , List
 from models.Users import UserRole
 from datetime import datetime
 from schemas.user import UserPublic
@@ -68,4 +68,22 @@ class UpdatePassword(BaseModel):
         if v != values["newPassword"]:
             raise ValueError("Passwords do not match")
         return v
-    
+
+
+class RegisteredUser(BaseModel):
+    fullName: str
+    email: str
+    password: str
+
+class InvalidRow(BaseModel):
+    fullName: str
+    email: str
+    role: str
+    errors: List[dict]
+
+class RegisterCsvResponse(BaseModel):
+    registered: List[RegisteredUser]
+    skipped: List[str]
+    invalid_rows: List[InvalidRow]
+
+

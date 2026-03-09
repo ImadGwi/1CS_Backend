@@ -5,6 +5,8 @@ from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated , List
 import jwt
 from pwdlib import PasswordHash
+import secrets
+import string
 
 from datetime import datetime , timedelta
 from datetime import UTC
@@ -15,6 +17,7 @@ from db.database import get_db
 from models.Users import User , UserRole
 
 from error.exceptions import UnauthorizedException  , NotFoundException , InvalidCredentialsException
+
 
 password_hash = PasswordHash.recommended()
 oauth2_schema = OAuth2PasswordBearer(tokenUrl="api/auth/login")
@@ -68,7 +71,9 @@ def verify_access_token(token: str):
         raise InvalidCredentialsException(
             detail="Invalid authentication credentials",
         )
-
+def generate_random_password(length: int = 12) -> str:
+    alphabet = string.ascii_letters + string.digits + string.punctuation
+    return ''.join(secrets.choice(alphabet) for _ in range(length))
 
 
 async def get_current_user(

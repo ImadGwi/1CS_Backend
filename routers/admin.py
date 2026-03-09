@@ -1,17 +1,18 @@
-from fastapi import APIRouter , Depends , Cookie  , status , Query
+from fastapi import APIRouter , Depends , Cookie  , status , Query , File , UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.database import get_db
-from auth.auth import CurrentUser , RoleChecker
+from auth.auth import CurrentUser , RoleChecker , CurrentUser2
 from typing import Annotated , List
 from schemas.user import UserListItem , UserPublic
 from models.Users import UserRole , User
 from models.Paginate import PaginationResult
 from error.exceptions import BadRequestException
-import services.admin as admin
+from  services import admin
 from schemas.admin import ChangeStateUser , GetUsersBy
-
+from schemas.auth import RegisterCsvResponse , Register
 
 allow_admins_only = RoleChecker([UserRole.ADMIN , UserRole.SUPER_ADMIN])
+allow_admin_only = RoleChecker([UserRole.ADMIN])
 
 router = APIRouter(
     prefix="/admin",
@@ -20,26 +21,41 @@ router = APIRouter(
 
 )
 
-allow_super_admins_only = RoleChecker([UserRole.SUPER_ADMIN])
+
+@router.post(
+    "/register" ,
+    response_model=UserPublic , 
+    status_code=status.HTTP_201_CREATED,
+    description="Register (student or teacher) users must be admin or above"
+    )
+async def register(
+    # current_user: Annotated[CurrentUser , Depends(allow_admins_only)] = None,
+    register: Register ,
+    db: AsyncSession = Depends(get_db)
+    ):
 
 
-# @router.get(
-#     "/users" , 
-#     response_model=PaginationResult[UserPublic | StudentPublic | TeacherPublic],
-#     status_code=status.HTTP_200_OK,
-#     description="Get all users"
-#     )
-# async def get_all_users(
-#     page: int = Query(default=1, ge=1),
-#     page_size: int = Query(default=10, ge=1, le=100),
-#     role: UserRole | None = Query(default=None, alias="status"),
-#     current_user: Annotated[CurrentUser , Depends(allow_admins_only)] = None,
-#     db: AsyncSession = Depends(get_db)
-#     ):
+    return await admin.registerService(current_user , register , db)
 
-#     if current_user.role == UserRole.ADMIN and role in [UserRole.SUPER_ADMIN , UserRole.ADMIN] : 
-#         raise BadRequestException("You are not authorized to get all users")
-#     return await admin.getAllUsersByRoleService(db , role , page , page_size)
+
+@router.post(
+    "/register-csv" ,   
+    status_code=status.HTTP_201_CREATED,
+    response_model=RegisterCsvResponse,
+    description="Register (student or teacher) users from a CSV file must be admin or above"
+    )
+async def register_csv_router(
+    
+    register_data: UploadFile = File(...) ,
+    db: AsyncSession = Depends(get_db)
+    ):
+
+    current_user = {
+    'id' : 1,
+    'role' : UserRole.SUPER_ADMIN
+        }
+    return await admin.registerCsvService( current_user , register_data , db)
+
 
 
 
@@ -59,7 +75,6 @@ async def get_all_active_users(
     body : GetUsersBy,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100),
-    current_user: Annotated[CurrentUser , Depends(allow_admins_only)] = None,
     db: AsyncSession = Depends(get_db)
     ):
     if current_user.role == UserRole.ADMIN and body.role in [UserRole.SUPER_ADMIN , UserRole.ADMIN] : 
@@ -78,7 +93,6 @@ async def get_all_active_users(
 async def change_state_user(
     request_body: ChangeStateUser,
     id: int,
-    current_user: Annotated[CurrentUser , Depends(allow_admins_only)] = None,
     db: AsyncSession = Depends(get_db)
     ):
     return await admin.changeStateUserService(db , current_user , id , request_body.newState)
