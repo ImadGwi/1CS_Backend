@@ -1,8 +1,8 @@
 from fastapi import APIRouter , Depends , Cookie , Response , status , UploadFile , File
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.database import get_db
-from auth.auth import CurrentUser , RoleChecker , CurrentUser2
-from schemas.auth import AuthResponse , Login , Register ,Token  , RefreshResponse , RegisterSuperAdmin  , UpdatePassword
+from auth.auth import CurrentUser , RoleChecker 
+from schemas.auth import AuthResponse , Login , Register ,Token  , RefreshResponse , RegisterSuperAdmin  , UpdatePassword , RegisterCsvResponse
 from schemas.user import UserPublic 
 from typing import Annotated , List  
 
@@ -15,22 +15,22 @@ router = APIRouter(
     tags=["auth"]
 )
 allow_admins_only = RoleChecker([UserRole.ADMIN , UserRole.SUPER_ADMIN])
+allow_super_admin_only = RoleChecker([UserRole.SUPER_ADMIN])
+
 
 @router.post(
-    "/register" ,
+    "/register-admin" , 
     response_model=UserPublic , 
     status_code=status.HTTP_201_CREATED,
-    description="Register (student or teacher) users must be admin or above"
+    description="Register admin "
     )
-async def register(
-    current_user: Annotated[User , Depends(allow_admins_only)],
-    register: Register ,
-    db: AsyncSession = Depends(get_db)
-    ):
+async def register_admin_router(
+    current_user: Annotated[User , Depends(allow_super_admin_only)],
+    register: RegisterSuperAdmin ,
+     db: AsyncSession = Depends(get_db)
+     ):
 
-
-    return await auth.registerService(current_user , register , db)
-
+    return await auth.registerAdminService(current_user , register , db)
 
 @router.put(
     "/update-password" ,   
@@ -46,18 +46,7 @@ async def update_password(
     return await auth.updatePasswordService(current_user , update_password , db)
 
 
-@router.post(
-    "/register-csv" ,   
-    status_code=status.HTTP_201_CREATED,
-    description="Register (student or teacher) users from a CSV file must be admin or above"
-    )
-async def register_csv_router(
-    # current_user: Annotated[User , Depends(allow_admins_only)],
-    current_user: CurrentUser2,
-    register_data: UploadFile = File(...) ,
-    db: AsyncSession = Depends(get_db)
-    ):
-    return await auth.registerCsvService2(current_user , register_data , db)
+
 
 
 
@@ -108,6 +97,7 @@ async def me(current_user: CurrentUser , db: AsyncSession = Depends(get_db)):
     description="get new access token using refresh token"
     )
 async def refresh_token(
+    current_user: CurrentUser,
     response: Response,
     db: AsyncSession = Depends(get_db),
     refresh : Annotated[str | None , Cookie()] = None
@@ -115,7 +105,7 @@ async def refresh_token(
     return await auth.refreshTokenService(response , db , refresh)
         
 
-@router.get(
+@router.post(
     "/logout",
     description="logout any user",
     status_code=status.HTTP_200_OK
@@ -126,10 +116,6 @@ async def logout(
     ):
     response.delete_cookie("refresh")
     return {"message": "Logged out successfully"}
-    
-
-
-
     
 
 

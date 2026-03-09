@@ -1,12 +1,15 @@
+from fastapi import UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Type , List
 from models.Users import User , Student , Teacher , Admin , UserRole ,SuperAdmin
 from models.Paginate import PaginationResult
-from auth.auth import CurrentUser
-from error.exceptions import NotFoundException , UnauthorizedException , BadRequestException
+from auth.auth import CurrentUser , generate_random_password , hash_password , CurrentUser2
+from error.exceptions import NotFoundException , UnauthorizedException , BadRequestException , ConflictException
 from utils.paginate import paginate
 from schemas.user import StudentPublic , TeacherPublic , AdminPublic , UserPublic
+
+from schemas.auth import RegisterCsvResponse , Register 
 
 def serialize_user(user: User):
     if isinstance(user, Student):
@@ -28,6 +31,140 @@ ROLE_MODEL_MAP: dict[UserRole, Type[User]] = {
     UserRole.ADMIN: Admin,
     UserRole.SUPER_ADMIN: Admin,
 }
+
+
+
+async def createUserNoCommitService(current_user , register: Register , db: AsyncSession):
+    query = select(User).where(User.email == register.email)
+    result = await db.execute(query)
+    user = result.scalar_one_or_none()
+
+    if user:
+        raise ConflictException(resource="email")
+        
+
+    
+    if register.role == UserRole.STUDENT:
+        new_user = Student(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id,
+            avgNote=register.avgNote,
+            studentId=register.studentId
+        )
+    elif register.role == UserRole.TEACHER:
+        new_user = Teacher(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id
+        )
+    elif register.role == UserRole.COMPANY:
+        new_user = Company(
+            fullName=register.fullName,
+            email=register.email,
+            password=hash_password(register.password),
+            role=register.role,
+            birthDate=register.birthDate,
+            createdBy=current_user.id,
+            # using fullName as fallback for companyName if no specific field is provided
+            companyName=register.fullName 
+        )
+    else:
+        raise BadRequestException("Invalid role")
+    
+    
+
+    return new_user
+
+
+
+async def registerService(current_user: CurrentUser , register: Register , db: AsyncSession):
+    query = select(User).where(User.email == register.email)
+    result = await db.execute(query)
+    user = result.scalar_one_or_none()
+
+    if user:
+        raise ConflictException(resource="email")
+        
+    register.password = generate_random_password()
+    
+    new_user = await createUserNoCommitService(
+        current_user=current_user,
+        register=register,
+        db=db
+    )
+    db.add(new_user)
+    await db.commit()
+    await db.refresh(new_user)
+
+    return new_user
+
+async def registerCsvService(
+    current_user,
+    register: UploadFile,
+    db: AsyncSession
+):
+
+    
+
+    import csv
+    import io
+    from pydantic import ValidationError
+
+    content = await register.read()
+    decoded = content.decode("utf-8-sig")
+
+    reader = csv.DictReader(io.StringIO(decoded))
+
+    registered = []
+    skipped = []
+    invalid_rows = []
+
+    for row in reader:
+        row["password"] = generate_random_password()
+
+        try:
+            register_data = Register(**row)
+        except ValidationError as e:
+            invalid_rows.append({
+                "fullName": row["fullName"],
+                "email": row["email"],
+                "role": row["role"],
+                "errors": e.errors()
+            })
+            continue
+
+        try:
+            user = await createUserNoCommitService(
+                current_user=current_user,
+                register=register_data,
+                db=db
+            )
+
+            registered.append({
+                "fullName": user.fullName,
+                "email": user.email,
+                "password": row["password"]
+            })
+
+            await db.commit()
+            await db.refresh(user)
+
+        except ConflictException:
+            skipped.append(register_data.email)
+
+    return RegisterCsvResponse.model_validate({
+        "registered": registered,
+        "skipped": skipped,
+        "invalid_rows": invalid_rows
+    })
+
 
 
 async def getAllUsersByRoleService(
