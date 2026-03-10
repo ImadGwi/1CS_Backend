@@ -73,6 +73,7 @@ class UpdatePassword(BaseModel):
 class RegisteredUser(BaseModel):
     fullName: str
     email: str
+    role:str
     password: str
 
 class InvalidRow(BaseModel):

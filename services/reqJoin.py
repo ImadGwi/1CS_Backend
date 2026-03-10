@@ -55,12 +55,7 @@ async def sendRequestService(
     if oldReq:
         raise ConflictException(resource="request join")
 
-    newReqJoin = JoinReq(
-        groupId=group.id,
-        studentId=student.id,
-        message=body.message,
-        reqType=body.reqType,
-    )
+    newReqJoin = JoinReq(**body.model_dump())
     db.add(newReqJoin)
     await db.commit()
     await db.refresh(newReqJoin)

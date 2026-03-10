@@ -5,3 +5,4 @@ from .JoinReq import JoinReq , JoinReqStatus , JoinReqType
 from .Document import Document
 from .Topic import Topic , TopicStatus
 from .Management import Management
+from .Hope import Hope

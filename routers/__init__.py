@@ -5,3 +5,4 @@ from .reqJoin import router as reqJoin_router
 from .document import router as document_router
 from .uploadFile import router as uploadFile_router
 from .topic import router as topic_router
+from .hope import router as hope_topic

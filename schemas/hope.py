@@ -2,6 +2,9 @@ from pydantic import BaseModel , ConfigDict
 from typing import List , Optional
 from datetime import datetime
 
+from schemas.topic import TopicResponse 
+from schemas.group import GroupResponse
+
 
 class HopeBase(BaseModel):
     topicId: int
@@ -21,5 +24,7 @@ class HopeResponse(HopeBase):
     createdAt: datetime
     updatedAt: datetime
 
-    topic: Optional["Topic"] = None
-    group: Optional["Group"] = None
+    # topic: Optional[TopicResponse | None] = None
+    # group: Optional[GroupResponse | None] = None
+
+# HopeResponse.model_rebuild()
