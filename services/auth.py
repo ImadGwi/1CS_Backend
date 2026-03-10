@@ -155,7 +155,7 @@ async def registerAdminService(current_user : CurrentUser , register: RegisterSu
     new_user = Admin(
         fullName=register.fullName,
         email=register.email,
-        password=generate_random_password(),
+        password=hash_password(register.password),
         role=UserRole.ADMIN,
         birthDate=register.birthDate,
         createdBy=current_user.id

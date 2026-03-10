@@ -78,7 +78,8 @@ async def createUserNoCommitService(current_user , register: Register , db: Asyn
     else:
         raise BadRequestException("Invalid role")
     
-    
+    db.add(new_user)
+
 
     return new_user
 
@@ -150,6 +151,7 @@ async def registerCsvService(
             registered.append({
                 "fullName": user.fullName,
                 "email": user.email,
+                "role":user.role,
                 "password": row["password"]
             })
 

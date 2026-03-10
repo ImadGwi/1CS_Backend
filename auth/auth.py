@@ -72,8 +72,23 @@ def verify_access_token(token: str):
             detail="Invalid authentication credentials",
         )
 def generate_random_password(length: int = 12) -> str:
-    alphabet = string.ascii_letters + string.digits + string.punctuation
-    return ''.join(secrets.choice(alphabet) for _ in range(length))
+    password = []
+
+    for _ in range(length):
+        r = secrets.randbelow(100)
+
+        if r < 70: 
+            char = secrets.choice(string.ascii_letters)
+
+        elif r < 95:  
+            char = secrets.choice(string.digits)
+
+        else:  
+            char = secrets.choice(string.punctuation)
+
+        password.append(char)
+
+    return ''.join(password)
 
 
 async def get_current_user(

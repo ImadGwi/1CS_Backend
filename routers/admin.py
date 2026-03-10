@@ -17,7 +17,7 @@ allow_admin_only = RoleChecker([UserRole.ADMIN])
 router = APIRouter(
     prefix="/admin",
     tags=["admin"],
-    dependencies=[Depends(allow_admins_only)]
+    # dependencies=[Depends(allow_admins_only)]
 
 )
 
@@ -29,8 +29,8 @@ router = APIRouter(
     description="Register (student or teacher) users must be admin or above"
     )
 async def register(
-    # current_user: Annotated[CurrentUser , Depends(allow_admins_only)] = None,
     register: Register ,
+    current_user: Annotated[CurrentUser , Depends(allow_admins_only)] = None,
     db: AsyncSession = Depends(get_db)
     ):
 
@@ -45,15 +45,11 @@ async def register(
     description="Register (student or teacher) users from a CSV file must be admin or above"
     )
 async def register_csv_router(
-    
+    current_user: Annotated[CurrentUser , Depends(allow_admins_only)] = None,
     register_data: UploadFile = File(...) ,
     db: AsyncSession = Depends(get_db)
     ):
 
-    current_user = {
-    'id' : 1,
-    'role' : UserRole.SUPER_ADMIN
-        }
     return await admin.registerCsvService( current_user , register_data , db)
 
 
