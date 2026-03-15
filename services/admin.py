@@ -93,7 +93,8 @@ async def registerService(current_user: CurrentUser , register: Register , db: A
     if user:
         raise ConflictException(resource="email")
         
-    register.password = generate_random_password()
+    #TODO: ask malek when register one need i make random password?
+    # register.password = generate_random_password()
     
     new_user = await createUserNoCommitService(
         current_user=current_user,

@@ -1,9 +1,13 @@
+from __future__ import annotations
 from pydantic import BaseModel , Field , ConfigDict
 from typing import Optional , List
 from datetime import datetime , date
 from enum import Enum
 from models.Topic import TopicStatus , TopicCreateStatus
 from schemas.user import UserPublic
+from models.TopicTag import TagType
+
+
 
 class TopicBase(BaseModel):
     title: str = Field(..., min_length=3 , max_length=100)
@@ -17,6 +21,8 @@ class TopicBase(BaseModel):
 
 class TopicCreate(TopicBase):
     status : Optional[TopicCreateStatus] = Field(default=TopicStatus.PENDING)
+    tags: Optional[List[TopicTagAdd]] = Field(default_factory=list)
+
 
 class TopicUpdate(BaseModel):
     id : int
@@ -30,11 +36,29 @@ class TopicUpdate(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class TopicTagBase(BaseModel):
+    label: Optional[str] = Field(default=None , min_length=1 , max_length=100)
+    type: Optional[TagType] = Field(default=None)
+
+    model_config = ConfigDict(from_attributes=True)
+
+class TopicTagResponse(TopicTagBase):
+    id: int
+
+class TopicTagAdd(TopicTagBase):
+    pass
+
+class TopicTagUpdate(TopicTagBase):
+    pass
+
+
 class TopicResponse(TopicBase):
     id: int
     createdBy: int
     owner: Optional[UserPublic] = Field(default=None)
     status : Optional[TopicStatus] = Field(default=TopicStatus.PENDING)
+    tags: Optional[List[TopicTagResponse]] = Field(default_factory=list)
+
 
     # createdAt: datetime
     # updatedAt: datetime
@@ -42,6 +66,7 @@ class TopicResponse(TopicBase):
 class GetTopic(BaseModel):
     status: Optional[TopicStatus] = Field(default=None)
     createdBy: Optional[int] = Field(default=None)
+    tags: Optional[List[TopicTagResponse]] = Field(default=None)
     
     model_config = ConfigDict(from_attributes=True)
 

@@ -69,6 +69,7 @@ async def register_csv_router(
     
 async def get_all_active_users(
     body : GetUsersBy,
+    current_user:CurrentUser,
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100),
     db: AsyncSession = Depends(get_db)
@@ -89,6 +90,7 @@ async def get_all_active_users(
 async def change_state_user(
     request_body: ChangeStateUser,
     id: int,
+    current_user:CurrentUser , 
     db: AsyncSession = Depends(get_db)
     ):
     return await admin.changeStateUserService(db , current_user , id , request_body.newState)
