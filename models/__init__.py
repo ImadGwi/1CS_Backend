@@ -6,3 +6,5 @@ from .Document import Document
 from .Topic import Topic , TopicStatus
 from .Management import Management
 from .Hope import Hope
+from .TopicTag import TopicTag, TagType
+from .Year import Year

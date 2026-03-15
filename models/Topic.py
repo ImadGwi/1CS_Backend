@@ -1,8 +1,12 @@
+from typing import List, TYPE_CHECKING
 from db.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship 
 from sqlalchemy import String, Integer, DateTime , Float , ForeignKey , Boolean , Text
 from datetime import datetime , date
 from enum import Enum
+
+if TYPE_CHECKING:
+    from .TopicTag import TopicTag
 
 class TopicStatus(str , Enum):
     PENDING = "pending"
@@ -41,6 +45,7 @@ class Topic(Base):
     owner: Mapped["User"] = relationship("User", back_populates="topics", foreign_keys=[createdBy])
     reserved_group: Mapped["Group"] = relationship("Group", foreign_keys=[reservedGroup])
     admin: Mapped["Admin"] = relationship("Admin", back_populates="topics", foreign_keys=[decisionBy])
+    tags: Mapped[List["TopicTag"]] = relationship("TopicTag", back_populates="topic")
 
     
 

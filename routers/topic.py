@@ -9,7 +9,7 @@ from models.Users import User , UserRole
 from models.Paginate import PaginationResult
 from auth.auth import RoleChecker
 
-from schemas.topic import TopicCreate , TopicUpdate , GetTopic , TopicResponse , DecisionTopic 
+from schemas.topic import TopicCreate , TopicUpdate , GetTopic , TopicResponse , DecisionTopic , TopicTagAdd , TopicTagUpdate , TopicTagResponse
 from schemas.management import ManagementCreate ,  ManagementResponse
 from services import topic
 
@@ -67,7 +67,36 @@ async def get_topics_router(
     current_user = Depends(allow_read),
     db: AsyncSession = Depends(get_db),
     ):
-    return await topic.getTopicsService(body.status , page , page_size , current_user , db)
+    return await topic.getTopicsService(body , page , page_size , current_user , db)
+
+@router.post("/add-tag/{topicId}",
+    status_code=status.HTTP_200_OK,
+    response_model=TopicResponse,
+    description="Add a tags for a topic"
+    )
+async def add_tag_router(
+    topicId: int,
+    body: List[TopicTagAdd],
+    current_user = Depends(allow_create),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await topic.addTagService(topicId , body , current_user , db)
+
+
+@router.patch("/update-tag/{tagId}",
+    status_code=status.HTTP_200_OK,
+    response_model=TopicTagResponse,
+    description="Update a tags for a topic"
+    )
+async def update_tag_router(
+    tagId: int,
+    body: TopicTagUpdate,
+    current_user = Depends(allow_create),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await topic.updateTagService(tagId , body , current_user , db)
+
+
 
 @router.patch("/{topicId}",
     status_code=status.HTTP_200_OK,

@@ -16,7 +16,7 @@ router = APIRouter(
 )
 allow_admins_only = RoleChecker([UserRole.ADMIN , UserRole.SUPER_ADMIN])
 allow_super_admin_only = RoleChecker([UserRole.SUPER_ADMIN])
-
+allow_all = RoleChecker([UserRole.STUDENT , UserRole.TEACHER , UserRole.COMPANY , UserRole.ADMIN , UserRole.SUPER_ADMIN])
 
 @router.post(
     "/register-admin" , 

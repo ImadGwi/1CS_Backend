@@ -11,14 +11,21 @@ from models.Paginate import PaginationResult
 from models.Users import UserRole
 from models.Group import Group
 from models.Management import Management
+from models.TopicTag import TopicTag
 from schemas.management import ManagementResponse 
+from schemas.topic import TopicTagAdd , TopicTagUpdate , TopicTagResponse
 from utils.paginate import paginate
 from error.exceptions import BadRequestException , UnauthorizedException
+from utils.update_model import update_model
 
 async def createTopicService(body: TopicCreate , current_user , db: AsyncSession):
     if body.status == TopicStatus.CLOSED and body.reservedGroup is None:
         raise BadRequestException(detail="reservedGroup must not be null when status is CLOSED")
     
+    tags = [
+    TopicTag(**tag.model_dump())
+    for tag in body.tags
+    ]
     new_topic = Topic(
         title=body.title,
         description=body.description,
@@ -28,11 +35,13 @@ async def createTopicService(body: TopicCreate , current_user , db: AsyncSession
         status=body.status,
         reservedGroup=body.reservedGroup,
         maxGroupNumber=body.maxGroupNumber,
+        tags=tags
     )
 
     db.add(new_topic)
     await db.commit()
-    await db.refresh(new_topic)
+    new_topic = await db.execute(select(Topic).where(Topic.id == new_topic.id).options(selectinload(Topic.tags)))
+    new_topic = new_topic.scalar_one_or_none()
     return TopicResponse.model_validate(new_topic)
 
 
@@ -42,7 +51,7 @@ async def getTopicByIdService(
     db: AsyncSession,
     ):
     result = await db.execute(
-        select(Topic).where(Topic.id == topicId).options(selectinload(Topic.owner))
+        select(Topic).where(Topic.id == topicId).options(selectinload(Topic.owner)).options(selectinload(Topic.tags))
     )
     topic = result.scalar_one_or_none()
     if not topic:
@@ -52,7 +61,7 @@ async def getTopicByIdService(
 
 
 async def getTopicsService(
-    status,
+    body,
     page,
     page_size,      
     current_user,
@@ -61,11 +70,15 @@ async def getTopicsService(
     
     query = select(Topic)
 
-    if status:
-        query = query.where(Topic.status == status)
+    if body.status:
+        query = query.where(Topic.status == body.status)
 
-    if createdBy:
-        query = query.where(Topic.createdBy == createdBy)
+    if body.createdBy:
+        query = query.where(Topic.createdBy == body.createdBy)
+
+    if body.tags:
+        for tag in body.tags:
+            query = query.where(Topic.tags.any(TopicTag.label == tag.label))
 
     topics , total = await paginate(db , query , page , page_size)
 
@@ -77,6 +90,55 @@ async def getTopicsService(
         items=topics
     )
 
+
+async def addTagService(
+    topicId: int,
+    body: List[TopicTagAdd],
+    current_user,
+    db: AsyncSession,
+):
+    topic = await db.execute(select(Topic).where(Topic.id == topicId).options(selectinload(Topic.tags)))
+    topic = topic.scalar_one_or_none()
+    if not topic:
+        raise NotFoundException("Topic")
+    
+    if current_user.id != topic.createdBy:
+        raise UnauthorizedException(detail="Only the owner of topic can add tags to it ")
+
+    new_tags = []
+    for tag in body:
+        new_tags.append(TopicTag(
+            label=tag.label,
+            type=tag.type
+        ))
+    topic.tags.extend(new_tags)
+    await db.commit()
+    await db.refresh(topic)
+    return TopicResponse.model_validate(topic)    
+
+
+
+async def updateTagService(tagId, body, current_user, db):
+
+    result = await db.execute(
+        select(TopicTag).where(TopicTag.id == tagId)
+    )
+    tag = result.scalar_one_or_none()
+
+    if not tag:
+        raise NotFoundException("Tag")
+
+    # update_data = body.model_dump(exclude_unset=True)
+
+    # tag = update_model(tag, update_data)
+    tag.label = body.label
+    tag.type = body.type
+    
+    await db.commit()
+    await db.refresh(tag)
+    return TopicTagResponse.model_validate(tag)    
+        
+  
     
 
 async def updateTopicService(
@@ -91,7 +153,7 @@ async def updateTopicService(
         raise NotFoundException("Topic")
     
     if current_user.id != topic.createdBy:
-        UnauthorizedException(detail="Only the owner of topic can update it ")
+        raise UnauthorizedException(detail="Only the owner of topic can update it ")
 
     update_data = body.model_dump(exclude_unset=True)
 
@@ -101,8 +163,8 @@ async def updateTopicService(
     await db.commit()
     await db.refresh(topic)
     return TopicResponse.model_validate(topic)  
-
-
+  
+    
 
 
 async def deleteTopicService(

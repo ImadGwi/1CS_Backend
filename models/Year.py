@@ -13,8 +13,8 @@ class Year(Base):
     id: Mapped[int] = mapped_column(Integer , primary_key=True , index=True)
     year: Mapped[int] = mapped_column(Integer , nullable=False , unique=True)
 
-    maxGroupNumber: Mapped[int] = mapped_column(Integer ,  min=1)
-    maxStartUpNumber :  Mapped[int] = mapped_column(Integer ,  min=1)
+    maxGroupNumber: Mapped[int] = mapped_column(Integer )
+    maxStartUpNumber :  Mapped[int] = mapped_column(Integer )
 
     isStartUpAllowed: Mapped[bool] = mapped_column(Boolean)
 

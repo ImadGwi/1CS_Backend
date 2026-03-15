@@ -113,7 +113,7 @@ async def refreshTokenService(response: Response , db: AsyncSession , refresh: s
     
 
 
-async def registerSuperAdminService(current_user: CurrentUser , register: RegisterSuperAdmin , db: AsyncSession):
+async def registerSuperAdminService(register: RegisterSuperAdmin , db: AsyncSession):
     query = select(User).where(User.email == register.email)
     result = await db.execute(query)
     user = result.scalar_one_or_none()
@@ -149,8 +149,8 @@ async def registerAdminService(current_user : CurrentUser , register: RegisterSu
     if user:
         raise ConflictException(resource="email")
     
-    if register.role != UserRole.ADMIN:
-        raise BadRequestException("You must select role as admin")
+    # if register.role != UserRole.ADMIN:
+    #     raise BadRequestException("You must select role as admin")
 
     new_user = Admin(
         fullName=register.fullName,
