@@ -74,6 +74,8 @@ app.include_router(routers.topic_router , prefix=settings.API_PREFIX)
 
 app.include_router(routers.document.router ,prefix=settings.API_PREFIX) 
 app.include_router(routers.uploadFile.router ,prefix=settings.API_PREFIX) 
+app.include_router(routers.otp_router ,prefix=settings.API_PREFIX) 
+
 
 
 
