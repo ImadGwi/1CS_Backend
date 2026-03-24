@@ -1,5 +1,5 @@
 from db.database import Base
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey 
+from sqlalchemy import Integer, DateTime, ForeignKey 
 from sqlalchemy.orm import relationship , mapped_column , Mapped
 from datetime import datetime
 from typing import List , Optional , TYPE_CHECKING
