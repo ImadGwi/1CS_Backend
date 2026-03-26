@@ -10,9 +10,10 @@ from error.exceptions import NotFoundException
 from models.Paginate import PaginationResult
 from models.Users import UserRole , User
 from models.Group import Group
+from models.Hope import Hope
 from models.Management import Management
 from models.TopicTag import TopicTag
-from schemas.management import ManagementResponse , ManagementResponseFullJoin
+from schemas.management import ManagementResponse , ManagementResponseFullJoin , ManagementCreate , ManagementResponseFullJoinWithUnassigned
 from schemas.topic import TopicTagAdd , TopicTagUpdate , TopicTagResponse
 from utils.paginate import paginate
 from error.exceptions import BadRequestException , UnauthorizedException
@@ -20,7 +21,6 @@ from utils.update_model import update_model
 import utils.list_op as list_op
 
 from services import  group 
-from rich import print as printy
 
 async def createTopicService(body: TopicCreate , current_user , db: AsyncSession):
     if body.status == TopicStatus.CLOSED and body.reservedGroup is None:
@@ -299,7 +299,40 @@ async def attachTopicService(
     
     return ManagementResponse.model_validate(management)
 
+async def attachTopicNoCommitService(
+    body,
+    db
+    ):
 
+    topic = await db.execute(select(Topic).where(Topic.id == body.topicId))
+    topic = topic.scalar_one_or_none()
+    if not topic:
+        raise NotFoundException(resource="Topic")
+    if topic.status != TopicStatus.APPROVED:
+        return False
+    
+    group = await db.execute(select(Group).where(Group.id == body.groupId))
+    group = group.scalar_one_or_none()
+    if not group:
+        return False
+
+    if topic.actualGroupNumber >= topic.maxGroupNumber:
+        return False
+    
+    management = Management(
+        groupId=body.groupId,
+        topicId=body.topicId,
+        managerId=body.managerId,
+    )
+    
+    db.add(management)
+    topic.actualGroupNumber += 1
+ 
+    await db.flush()
+    await db.refresh(management)
+    await db.refresh(topic)  
+
+    return True
 
 async def randomAttachService(
     # current_user,
@@ -361,14 +394,93 @@ async def randomAttachService(
     managements = managements.scalars().all()
 
 
-    # printy(list_op.to_dict(managements[0]))
 
     return [ManagementResponseFullJoin.model_validate(management) for management in managements]
 
 
 
     
+async def topAvgAttachService(
+    db:AsyncSession,
+    includeAll:bool,
+    sortedBy:str="avg",
+    )-> List[ManagementResponseFullJoin]:
 
+    groups_res = await db.execute(select(Group)
+    .options(selectinload(Group.students)
+    ,selectinload(Group.hopes).options(selectinload(Hope.topic))))
+    groups = list(groups_res.scalars().all())
+
+
+    # filter out groups that already have topics assigned
+    assigned_managements = await db.execute(select(Management.groupId))
+    assigned_group_ids = set(assigned_managements.scalars().all())
+
+    groups = [g for g in groups if g.id not in assigned_group_ids]
+
+    group_avg = []
+    for group in groups:
+        group_avg.append({
+            "groupId": group.id,
+            "title": group.title,
+            "avg": round(sum([student.avgNote for student in group.students]) / len(group.students), 2) if includeAll else max([student.avgNote for student in group.students]),
+            "hopes": group.hopes
+        })        
+        
+
+    group_avg = sorted(group_avg, key=lambda x: x[sortedBy], reverse=True)
+
+    #extrcat hopes from group_avg keep them sorted by avg and sort each hope from same group by order
+    # i think this part is unused i will work without it 
+    hopes = []
+    for group in group_avg:
+        hopes_group = sorted(group["hopes"], key=lambda x: x.order, reverse=False)
+        hopes.extend(hopes_group)
     
+    unassigned_groups = []
+    for group in group_avg:
+        hopes_group = sorted(group["hopes"], key=lambda x: x.order, reverse=False)
+        for i , hope in enumerate(hopes_group):
+            is_last_hope = i == len(hopes_group) - 1
+            isSuccess = await attachTopicNoCommitService(
+                body=ManagementCreate(
+                    topicId=hope.topicId,
+                    groupId=group["groupId"],
+                    managerId=hope.topic.manager
+                ),
+                db=db,
+            )
+            if isSuccess:
+                break
+            else:
+                if is_last_hope:
+                    clean_group = {
+                        "groupId": group["groupId"],
+                        "title": group["title"],
+                    }
 
+                    unassigned_groups.append(clean_group)
+                    
+
+    # await db.commit()
+    #TODO: remove the comment i production i commet it to see result witout write on db
+    
+    #get all managements with full join
+    managements = await db.execute(select(Management)
+        .options(selectinload(Management.group),
+                 selectinload(Management.topic).selectinload(Topic.tags),
+                 selectinload(Management.teacher))
+                 )
+    managements = managements.scalars().all()
+
+
+
+    # return [ManagementResponseFullJoin.model_validate(management) for management in managements]
+
+    # return group_avg
+    return ManagementResponseFullJoinWithUnassigned(managements=[ManagementResponseFullJoin.model_validate(management) for management in managements ] , unassigned_groups=unassigned_groups)
+    
+    
+    return group_avg
+# 
     

@@ -30,3 +30,7 @@ class ManagementResponseFullJoin(ManagementResponse):
     group: Optional[GroupInfoResponse | None] = None
     topic: Optional[TopicResponse | None] = None
     teacher: Optional[TeacherPublic | None] = None
+
+class ManagementResponseFullJoinWithUnassigned(BaseModel):
+    managements: List[ManagementResponseFullJoin]
+    unassigned_groups: list[dict]

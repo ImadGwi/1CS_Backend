@@ -15,7 +15,7 @@ from models.Users import User , UserRole
 from models.Group import Group
 from models.Topic import Topic , TopicStatus
 
-from error.exceptions import BadRequestException , UnauthorizedException
+from error.exceptions import BadRequestException , UnauthorizedException ,NotFoundException
 
 
 async def createHopeService(body: HopeCreate, current_user: User, db: AsyncSession):

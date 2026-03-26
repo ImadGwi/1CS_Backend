@@ -22,7 +22,7 @@ class Hope(Base):
 
     #RelatiosShips
     topic: Mapped["Topic"] = relationship("Topic", foreign_keys=[topicId])
-    group: Mapped["Group"] = relationship("Group", foreign_keys=[groupId])
+    group: Mapped["Group"] = relationship("Group", foreign_keys=[groupId] , back_populates="hopes")
 
     
 
