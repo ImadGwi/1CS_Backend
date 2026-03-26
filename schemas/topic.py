@@ -55,6 +55,7 @@ class TopicTagUpdate(TopicTagBase):
 class TopicResponse(TopicBase):
     id: int
     createdBy: int
+    manager : Optional[int] = Field(default=None)
     owner: Optional[UserPublic] = Field(default=None)
     status : Optional[TopicStatus] = Field(default=TopicStatus.PENDING)
     tags: Optional[List[TopicTagResponse]] = Field(default_factory=list)
@@ -73,6 +74,7 @@ class GetTopic(BaseModel):
 class DecisionTopic(BaseModel):
     id : int
     status : TopicStatus
+    managerId : Optional[int] = Field(default=None)
 
     model_config = ConfigDict(from_attributes=True)
 

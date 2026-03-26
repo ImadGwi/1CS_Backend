@@ -10,7 +10,7 @@ from models.Paginate import PaginationResult
 from auth.auth import RoleChecker
 
 from schemas.topic import TopicCreate , TopicUpdate , GetTopic , TopicResponse , DecisionTopic , TopicTagAdd , TopicTagUpdate , TopicTagResponse
-from schemas.management import ManagementCreate ,  ManagementResponse
+from schemas.management import ManagementCreate ,  ManagementResponse , ManagementResponseFullJoin
 from services import topic
 
 from error.exceptions import BadRequestException
@@ -149,3 +149,15 @@ async def attach_topic_to_group(
     ):
 
     return await topic.attachTopicService(body , current_user , db)
+
+
+@router.post("/random-attach" ,
+    status_code=status.HTTP_200_OK,
+    response_model=List[ManagementResponseFullJoin],
+    description="attach a topic to group randomly"
+    )
+async def random_attach_router(
+    # current_user = Depends(allow_decision),
+    db : AsyncSession = Depends(get_db),
+    ):
+    return await topic.randomAttachService( db)

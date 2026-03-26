@@ -7,6 +7,7 @@ from enum import Enum
 
 if TYPE_CHECKING:
     from .TopicTag import TopicTag
+    from .Teacher import Teacher
 
 class TopicStatus(str , Enum):
     PENDING = "pending"
@@ -31,11 +32,12 @@ class Topic(Base):
     
     reservedGroup : Mapped[int | None] = mapped_column(Integer, ForeignKey("groups.id"), nullable=True)
 
-    maxGroupNumber: Mapped[int] = mapped_column(Integer, default=4)
+    maxGroupNumber: Mapped[int] = mapped_column(Integer, default=1)
     actualGroupNumber: Mapped[int] = mapped_column(Integer, default=0)
 
     createdBy: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
     decisionBy: Mapped[int | None] = mapped_column(Integer, ForeignKey("admins.id"), nullable=True)
+    manager: Mapped[int | None] = mapped_column(Integer, ForeignKey("teachers.id"), nullable=True)
 
     createdAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)

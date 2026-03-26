@@ -8,15 +8,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional , List
 from error.exceptions import NotFoundException
 from models.Paginate import PaginationResult
-from models.Users import UserRole
+from models.Users import UserRole , User
 from models.Group import Group
 from models.Management import Management
 from models.TopicTag import TopicTag
-from schemas.management import ManagementResponse 
+from schemas.management import ManagementResponse , ManagementResponseFullJoin
 from schemas.topic import TopicTagAdd , TopicTagUpdate , TopicTagResponse
 from utils.paginate import paginate
 from error.exceptions import BadRequestException , UnauthorizedException
 from utils.update_model import update_model
+import utils.list_op as list_op
+
+from services import  group 
+from rich import print as printy
 
 async def createTopicService(body: TopicCreate , current_user , db: AsyncSession):
     if body.status == TopicStatus.CLOSED and body.reservedGroup is None:
@@ -58,6 +62,13 @@ async def getTopicByIdService(
         raise NotFoundException("Topic")
     return TopicResponse.model_validate(topic)
 
+async def getAllTopicsService(
+    db:AsyncSession,
+    ):
+
+    topics = await db.execute(select(Topic))
+    topics = topics.scalars().all()
+    return [TopicResponse.model_validate(topic) for topic in topics]
 
 
 async def getTopicsService(
@@ -199,10 +210,22 @@ async def decisionTopicService(
     current_user,
     db
     ):
-    topic = await db.execute(select(Topic).where(Topic.id == body.id).options(selectinload(Topic.owner)))
+    topic = await db.execute(select(Topic).where(Topic.id == body.id).options(selectinload(Topic.owner)).options(selectinload(Topic.tags)))
     topic = topic.scalar_one_or_none()
     if not topic:
         raise NotFoundException("Topic")
+    
+    createdBy = await db.execute(select(User).where(User.id == topic.createdBy))
+    createdBy = createdBy.scalar_one_or_none()
+    
+    if createdBy.role == UserRole.COMPANY:
+        if not body.managerId:
+            raise BadRequestException(detail="Manager id is required for topic created by company")
+        topic.manager = body.managerId
+    elif createdBy.role == UserRole.TEACHER:
+        topic.manager = topic.createdBy
+    else:
+        raise BadRequestException(detail="Invalid createdBy role")
 
     old_status = topic.status
 
@@ -219,15 +242,17 @@ async def decisionTopicService(
 
     if old_status == TopicStatus.CLOSED:
         #assign closed topic to reserved group  
-       attachTopicService(
+       await attachTopicService(
         body=ManagementCreate(
             topicId=body.id,
             groupId=topic.reservedGroup,
-            managerId=topic.createdBy
+            managerId=topic.manager
         ),
         current_user=current_user,
         db=db
        )
+       
+        
     
 
     
@@ -274,3 +299,76 @@ async def attachTopicService(
     
     return ManagementResponse.model_validate(management)
 
+
+
+async def randomAttachService(
+    # current_user,
+    db:AsyncSession,
+    )-> List[ManagementResponse]:
+
+    # Fetch ORM objects instead of Response models to allow actualGroupNumber to be updated
+    topics_res = await db.execute(
+        select(Topic).where(Topic.status == TopicStatus.APPROVED, Topic.reservedGroup.is_(None))
+    )
+    topics = list(topics_res.scalars().all())
+
+    groups_res = await db.execute(select(Group))
+    groups = list(groups_res.scalars().all())
+
+    # filter out groups that already have topics assigned
+    assigned_managements = await db.execute(select(Management.groupId))
+    assigned_group_ids = set(assigned_managements.scalars().all())
+
+    groups = [g for g in groups if g.id not in assigned_group_ids]
+
+    for topic in topics:
+        topic._available_slots = max(0, topic.maxGroupNumber - topic.actualGroupNumber)
+        
+    duplicated_topics = list_op.duplicate_by_field(topics , "_available_slots" , 0)
+    shuffled_duplicated_topics =  list_op.shuffle_list(duplicated_topics)
+    shuffled_groups = groups
+    # shuffled_groups = list_op.shuffle_list(groups)
+
+    for group in shuffled_groups:
+        if not shuffled_duplicated_topics:
+            break
+        topic = list_op.pop_random(shuffled_duplicated_topics)
+        
+        create = await db.execute(select(User).where(User.id == topic.createdBy))
+        create = create.scalar_one_or_none()
+
+        if create.role == UserRole.TEACHER:
+            managerId = topic.createdBy
+        else:
+            managerId = 1
+       
+        management = Management(
+            groupId=group.id,
+            topicId=topic.id,
+            managerId=topic.manager
+        )
+        db.add(management)
+        topic.actualGroupNumber += 1
+
+    # await db.commit()
+    #TODO: remove the comment i production i commet it to see result witout write on db
+    
+    #get all managements with full join
+    managements = await db.execute(select(Management)
+        .options(selectinload(Management.group),
+                 selectinload(Management.topic).selectinload(Topic.tags),
+                 selectinload(Management.teacher)))
+    managements = managements.scalars().all()
+
+
+    # printy(list_op.to_dict(managements[0]))
+
+    return [ManagementResponseFullJoin.model_validate(management) for management in managements]
+
+
+
+    
+
+    
+
+    

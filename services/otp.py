@@ -33,16 +33,18 @@ from error.exceptions import (
 async def forgotPasswordService(
     body: ForgotPasswordRequest,
     db: AsyncSession,
-) -> ForgotPasswordResponse:
+    ) -> ForgotPasswordResponse:
 
     # 1. Fetch user
     result = await db.execute(select(User).where(User.email == body.email))
     user = result.scalar_one_or_none()
     if not user:
         # Return a generic message to avoid email enumeration
+        print(f"SERVICE: No user found for email '{body.email}' — returning generic response (no email sent)")
         return ForgotPasswordResponse(
             message="If an account with that email exists, an OTP has been sent."
         )
+
 
     # 2. Invalidate previous unused OTPs for this user + purpose
     await db.execute(
@@ -58,13 +60,13 @@ async def forgotPasswordService(
 
     # 3. Generate OTP
     plain_otp = generate_otp()
-    hashed = hash_password(plain_otp)
+    hashed_otp = hash_password(plain_otp)
     expires_at = datetime.now() + timedelta(minutes=settings.OTP_EXPIRE_MINUTES)
 
     # 4. Persist OTP row
     otp_row = Otp(
         otp=plain_otp,          # stored plain-text (dev only — remove column later)
-        hashed_otp=hashed,
+        hashed_otp=hashed_otp,
         user=user.id,
         purpose="forgot_password",
         isUsed=False,
@@ -74,7 +76,9 @@ async def forgotPasswordService(
     await db.commit()
 
     # 5. Send email (fire-and-forget style; any SMTP error bubbles up as 500)
+    print(f"SERVICE: Preparing to send OTP to user '{user.fullName}' at '{user.email}'")
     await send_otp_email(to=user.email, otp=plain_otp, full_name=user.fullName)
+
 
     return ForgotPasswordResponse(
         message="If an account with that email exists, an OTP has been sent."
@@ -112,23 +116,35 @@ async def verifyOtpService(
     if not otp_row:
         raise BadRequestException("No active OTP found. Please request a new one.")
 
-    # 3. Check expiry
+    # 3. Check if OTP is used
+    if otp_row.isUsed:
+        raise BadRequestException("OTP is no longer valid.")
+
+    # 4. Check expiry
     if datetime.now() > otp_row.expiresAt:
         otp_row.isUsed = True
         await db.commit()
         raise BadRequestException("OTP has expired. Please request a new one.")
 
-    # 4. Verify OTP
+    # 5. Check attemps
+    if otp_row.essays >= 3:
+        otp_row.isUsed = True
+        await db.commit()
+        raise BadRequestException("OTP has been used too many times. Please request a new one.")
+
+    # 6. Verify OTP
     if not verify_password(body.otp, otp_row.hashed_otp):
         otp_row.essays += 1
         await db.commit()
         raise BadRequestException("Invalid OTP.")
+    
+    
 
-    # 5. Mark OTP as used
+    # 7. Mark OTP as used
     otp_row.isUsed = True
     await db.commit()
 
-    # 6. Issue short-lived reset token
+    # 8. Issue short-lived reset token
     reset_token = create_access_token(
         data={"sub": str(user.id), "purpose": "reset"},
         expires_delta=timedelta(minutes=settings.RESET_TOKEN_EXPIRE_MINUTES),
