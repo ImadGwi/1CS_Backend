@@ -10,7 +10,9 @@ from error.exceptions import InvalidCredentialsException , NotFoundException ,  
 
 
 
-async def loginService(login: Login , response: Response , db: AsyncSession):
+async def loginService(login: Login , 
+                       response: Response , 
+                       db: AsyncSession):
 
     query = select(User).where(User.email == login.email)
     result = await db.execute(query)

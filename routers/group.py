@@ -14,7 +14,9 @@ router = APIRouter(
     prefix="/group",
 )
 allow_students = RoleChecker([UserRole.STUDENT])
-@router.post("" ,status_code=status.HTTP_201_CREATED, description="Create a new group")
+@router.post("" ,
+             status_code=status.HTTP_201_CREATED, 
+             description="Create a new group")
 async def create_group_router(
     body:GroupCreate,
     current_user = Depends(allow_students),
