@@ -6,10 +6,10 @@ from error.exceptions import NotFoundException , UnauthorizedException , Validat
 from schemas.session import SessionCreate,SessionResponse,SessionUpdate
 from models.Users import  Admin , UserRole
 from models.Year import Year
-from datetime import datetime,UTC
+from datetime import datetime,UTC,date
 
 
-def same_year_validator(sessionStart: datetime, sessionEnd: datetime, year: Year):
+def same_year_validator(sessionStart: date, sessionEnd: date, year: Year):
     # Ensure all comparisons are aware
     return (sessionStart >= year.startDate and sessionEnd <= year.endDate)
 
@@ -113,7 +113,7 @@ async def get_active_sessions(current : CurrentUser , db: AsyncSession) -> list[
         raise UnauthorizedException("the user should be Admin")
     
     
-    now = datetime.now(UTC)
+    now = date.today()
     
     query = select(Session).where(
         Session.startDate <= now,
@@ -127,7 +127,7 @@ async def get_active_sessions(current : CurrentUser , db: AsyncSession) -> list[
     return sessions
 
 async def cleanup_expired_sessions(db: AsyncSession):
-    now = datetime.now(UTC)
+    now = date.today()
     
     query = delete(Session).where(Session.endDate < now)
     await db.execute(query)

@@ -11,11 +11,11 @@ class Year(Base):
     __tablename__= "years"
 
     id: Mapped[int] = mapped_column(Integer , primary_key=True , index=True , autoincrement=True)
-    startDate: Mapped[datetime] = mapped_column(Date , default=datetime.now)
-    endDate: Mapped[datetime] = mapped_column(Date , default=datetime.now)
+    startDate: Mapped[date] = mapped_column(Date, default=date.today())
+    endDate: Mapped[date] = mapped_column(Date , default=date.today())
     maxGroupNumber: Mapped[int] = mapped_column(Integer , default= 1 )
-    maxStartUpNumber :  Mapped[int] = mapped_column(Integer , default= 0 )
     isStartUpAllowed: Mapped[bool] = mapped_column(Boolean , default=False)
+    maxStartUpNumber :  Mapped[int | None] = mapped_column(Integer , nullable=True)
     createdAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, onupdate=datetime.now )
 

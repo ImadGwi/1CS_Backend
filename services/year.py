@@ -5,7 +5,7 @@ from error.exceptions import NotFoundException , UnauthorizedException , Validat
 from schemas.year import YearCreate,YearResponse,YearModify
 from models.Users import  Admin , UserRole
 from models.Year import Year
-from datetime import datetime,UTC
+from datetime import   date
 
 async def openUnivYear(
         data : YearCreate,
@@ -32,15 +32,13 @@ async def openUnivYear(
     if overlapping_year:
         raise ValidationException(
             f"This year overlaps with an existing year "
-            f"({overlapping_year.startDate.date()} → {overlapping_year.endDate.date()}). "
-            f"New year must start after {overlapping_year.endDate.date()}"
         )
     new_year = Year(
         startDate=data.startDate,
         endDate=data.endDate,
-        maxGroupNumber=data.maxGroupNum,
-        isStartupAllowed=data.isStartupAllowed,
-        maxStartUpNumber=data.maxStrtpNum,
+        maxGroupNumber=data.maxGroupNumber,
+        isStartUpAllowed=data.isStartUpAllowed,
+        maxStartUpNumber=data.maxStartUpNumber,
     )
     db.add(new_year)
     await db.commit()
@@ -58,7 +56,7 @@ async def myUnivYear(
     if not admin or admin.role != UserRole.ADMIN : 
         raise UnauthorizedException("the user should be Admin")
     
-    now = datetime.now(UTC)
+    now = date.today()
 
     my_year = await db.execute(
         select(Year).where(

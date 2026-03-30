@@ -5,8 +5,8 @@ from datetime import datetime,date,UTC
 
 
 class SessionCreate(BaseModel):
-    startDate: datetime 
-    endDate: datetime
+    startDate: date 
+    endDate: date
     sessionType: SessionTypes
     year_id: int
 
@@ -17,8 +17,8 @@ class SessionCreate(BaseModel):
         return self
 
 class SessionUpdate(BaseModel):
-    startDate: datetime | None = None
-    endDate: datetime | None = None
+    startDate: date | None = None
+    endDate: date | None = None
     sessionType : SessionTypes | None = None 
 
     @model_validator(mode="after")
@@ -30,8 +30,8 @@ class SessionUpdate(BaseModel):
 
 class SessionResponse(BaseModel):
     id: int
-    startDate: datetime
-    endDate: datetime
+    startDate: date
+    endDate: date
     sessionType: SessionTypes
     year_id: int
 
@@ -41,6 +41,6 @@ class SessionResponse(BaseModel):
     @property
     def isActive(self) -> bool:
         # This is where the magic happens. No DB column needed.
-        now = datetime.now(UTC)
+        now = date.today()
         return self.startDate <= now <= self.endDate
 

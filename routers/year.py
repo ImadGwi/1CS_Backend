@@ -38,7 +38,7 @@ db : AsyncSession = Depends(get_db)
 ): 
     return await myUnivYear(current_user=current_user , db=db)
 
-@router.get("/create" , 
+@router.post("/create" , 
             status_code=status.HTTP_200_OK ,
             description="create year" , 
             response_model=YearResponse)
@@ -50,7 +50,7 @@ db : AsyncSession = Depends(get_db)
 ): 
     return await openUnivYear(data= data ,current_user=current_user , db=db)
 
-@router.get("/modify" , 
+@router.patch("/modify" , 
             status_code=status.HTTP_200_OK ,
             description="modify year" , 
             response_model=YearResponse)
@@ -62,7 +62,7 @@ db : AsyncSession = Depends(get_db)
 ): 
     return await modifyYear(data= data ,current_user=current_user , db=db)
 
-@router.get("/{id}/delete" , 
+@router.delete("/{id}/delete" , 
             status_code=status.HTTP_200_OK ,
             description="delete year" )
 

@@ -4,11 +4,11 @@ from models.Year import Year
 from datetime import datetime,date,UTC
 
 class YearCreate(BaseModel):
-    startDate: datetime 
-    endDate: datetime
-    maxGroupNum : int
-    isStartupAllowed : bool = False
-    maxStrtpNum : int | None = None 
+    startDate: date 
+    endDate: date
+    maxGroupNumber : int
+    isStartUpAllowed : bool = False
+    maxStartUpNumber : int | None = None 
 
     @model_validator(mode="after")
     def end_after_start(self):
@@ -17,11 +17,11 @@ class YearCreate(BaseModel):
         return self
     
 class YearResponse(BaseModel):
-    startDate: datetime 
-    endDate: datetime
-    maxGroupNum : int
-    isStartupAllowed : bool 
-    maxStrtpNum : int | None = None 
+    startDate: date 
+    endDate: date
+    maxGroupNumber : int
+    isStartUpAllowed : bool = False
+    maxStartUpNumber : int | None = None 
     
     model_config = ConfigDict(from_attributes=True)
     
@@ -29,17 +29,17 @@ class YearResponse(BaseModel):
     @property
     def isActive(self) -> bool:
         # This is where the magic happens. No DB column needed.
-        now = datetime.now(UTC)
+        now = date.today()
         return self.startDate <= now <= self.endDate
 
 
 
 class YearModify(BaseModel):
     id : int 
-    startDate: datetime | None = None 
-    endDate: datetime| None = None 
-    maxGroupNum : int| None = None 
-    isStartupAllowed : bool | None = None 
-    maxStrtpNum : int | None = None 
+    startDate: date | None = None 
+    endDate: date | None = None 
+    maxGroupNumber : int| None = None 
+    isStartUpAllowed : bool | None = None 
+    maxStartUpNumber : int | None = None 
     
     model_config = ConfigDict(from_attributes=True)
