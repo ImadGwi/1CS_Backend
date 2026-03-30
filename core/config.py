@@ -40,6 +40,14 @@ class Settings(BaseSettings):
     REDIS_HOST: str | None = None
     REDIS_PORT: int | None = None
 
+    # --- Gmail SMTP ---
+    GMAIL_USER: str
+    GMAIL_APP_PASSWORD: SecretStr
+
+    # --- OTP ---
+    OTP_EXPIRE_MINUTES: int = 10
+    RESET_TOKEN_EXPIRE_MINUTES: int = 15
+
    # --- Cloudinary ---
     # CLOUDINARY_CLOUD_NAME: str
     # CLOUDINARY_API_KEY: str

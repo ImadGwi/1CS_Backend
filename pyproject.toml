@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "aiomysql>=0.3.2",
+    "aiosmtplib>=5.1.0",
     "alembic>=1.18.4",
     "cloudinary>=1.44.1",
     "cryptography>=46.0.5",
