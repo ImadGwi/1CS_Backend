@@ -93,7 +93,8 @@ def generate_random_password(length: int = 12) -> str:
 
 async def get_current_user(
     token:Annotated[str, Depends(oauth2_schema)],
-    db: Annotated[AsyncSession, Depends(get_db)]) -> User :
+    db: Annotated[AsyncSession, Depends(get_db)] ) -> User :
+    
     user_id = verify_access_token(token)
 
     if user_id is None:
