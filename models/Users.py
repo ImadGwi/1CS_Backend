@@ -1,7 +1,7 @@
 from db.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship 
 from sqlalchemy import String, Integer, Boolean, DateTime , Float , ForeignKey , CheckConstraint , Date 
-from datetime import datetime , date, timezone
+from datetime import datetime , date
 from typing import List, TYPE_CHECKING
 from enum import Enum
 

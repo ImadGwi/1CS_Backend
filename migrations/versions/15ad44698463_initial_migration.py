@@ -1,8 +1,8 @@
-"""initial schema
+"""initial migration
 
-Revision ID: dfdd3748c151
+Revision ID: 15ad44698463
 Revises: 
-Create Date: 2026-03-22 18:35:49.673774
+Create Date: 2026-04-04 12:26:57.369233
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'dfdd3748c151'
+revision: str = '15ad44698463'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -39,15 +39,15 @@ def upgrade() -> None:
     op.create_index(op.f('ix_users_email'), 'users', ['email'], unique=False)
     op.create_index(op.f('ix_users_id'), 'users', ['id'], unique=False)
     op.create_table('years',
-    sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('year', sa.Integer(), nullable=False),
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('startDate', sa.Date(), nullable=False),
+    sa.Column('endDate', sa.Date(), nullable=False),
     sa.Column('maxGroupNumber', sa.Integer(), nullable=False),
-    sa.Column('maxStartUpNumber', sa.Integer(), nullable=False),
     sa.Column('isStartUpAllowed', sa.Boolean(), nullable=False),
+    sa.Column('maxStartUpNumber', sa.Integer(), nullable=True),
     sa.Column('createdAt', sa.DateTime(), nullable=False),
     sa.Column('updatedAt', sa.DateTime(), nullable=False),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('year')
+    sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_years_id'), 'years', ['id'], unique=False)
     op.create_table('admins',
@@ -73,6 +73,31 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_groups_id'), 'groups', ['id'], unique=False)
+    op.create_table('otps',
+    sa.Column('id', sa.Integer(), nullable=False),
+    sa.Column('otp', sa.String(length=10), nullable=False),
+    sa.Column('hashed_otp', sa.String(length=255), nullable=False),
+    sa.Column('user', sa.Integer(), nullable=False),
+    sa.Column('essays', sa.Integer(), nullable=False),
+    sa.Column('purpose', sa.String(length=50), nullable=False),
+    sa.Column('isUsed', sa.Boolean(), nullable=False),
+    sa.Column('expiresAt', sa.DateTime(), nullable=False),
+    sa.Column('createdAt', sa.DateTime(), nullable=False),
+    sa.Column('updatedAt', sa.DateTime(), nullable=False),
+    sa.ForeignKeyConstraint(['user'], ['users.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index(op.f('ix_otps_id'), 'otps', ['id'], unique=False)
+    op.create_table('sessions',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('sessionType', sa.String(length=30), nullable=False),
+    sa.Column('startDate', sa.Date(), nullable=False),
+    sa.Column('endDate', sa.Date(), nullable=False),
+    sa.Column('year_id', sa.Integer(), nullable=False),
+    sa.ForeignKeyConstraint(['year_id'], ['years.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index(op.f('ix_sessions_id'), 'sessions', ['id'], unique=False)
     op.create_table('super_admins',
     sa.Column('id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['id'], ['users.id'], ),
@@ -140,10 +165,12 @@ def upgrade() -> None:
     sa.Column('actualGroupNumber', sa.Integer(), nullable=False),
     sa.Column('createdBy', sa.Integer(), nullable=False),
     sa.Column('decisionBy', sa.Integer(), nullable=True),
+    sa.Column('manager', sa.Integer(), nullable=True),
     sa.Column('createdAt', sa.DateTime(), nullable=False),
     sa.Column('updatedAt', sa.DateTime(), nullable=False),
     sa.ForeignKeyConstraint(['createdBy'], ['users.id'], ),
     sa.ForeignKeyConstraint(['decisionBy'], ['admins.id'], ),
+    sa.ForeignKeyConstraint(['manager'], ['teachers.id'], ),
     sa.ForeignKeyConstraint(['reservedGroup'], ['groups.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
@@ -212,6 +239,10 @@ def downgrade() -> None:
     op.drop_table('documents')
     op.drop_table('teachers')
     op.drop_table('super_admins')
+    op.drop_index(op.f('ix_sessions_id'), table_name='sessions')
+    op.drop_table('sessions')
+    op.drop_index(op.f('ix_otps_id'), table_name='otps')
+    op.drop_table('otps')
     op.drop_index(op.f('ix_groups_id'), table_name='groups')
     op.drop_table('groups')
     op.drop_index(op.f('ix_companies_companyName'), table_name='companies')
