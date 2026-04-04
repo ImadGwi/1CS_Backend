@@ -19,4 +19,9 @@ class GroupResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class GroupInfoResponse(BaseModel):
+    id: int
+    title: str
+    leaderId: int
     
+    model_config = ConfigDict(from_attributes=True)

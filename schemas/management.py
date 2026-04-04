@@ -2,6 +2,9 @@ from pydantic import BaseModel  , ConfigDict
 from typing import List , Optional
 from datetime import datetime
 from enum import Enum
+from schemas.group import GroupInfoResponse
+from schemas.topic import TopicResponse
+from schemas.user import TeacherPublic
 
 class ManagementBase(BaseModel):
     groupId: int
@@ -22,3 +25,12 @@ class ManagementResponse(ManagementBase):
     id: int
     createdAt: datetime
     updatedAt: datetime
+
+class ManagementResponseFullJoin(ManagementResponse):
+    group: Optional[GroupInfoResponse | None] = None
+    topic: Optional[TopicResponse | None] = None
+    teacher: Optional[TeacherPublic | None] = None
+
+class ManagementResponseFullJoinWithUnassigned(BaseModel):
+    managements: List[ManagementResponseFullJoin]
+    unassigned_groups: list[dict]

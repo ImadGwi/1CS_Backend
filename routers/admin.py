@@ -4,12 +4,13 @@ from db.database import get_db
 from auth.auth import CurrentUser , RoleChecker , CurrentUser2
 from typing import Annotated , List
 from schemas.user import UserListItem , UserPublic
-from models.Users import UserRole , User
+from models.Users import UserRole , User ,Student
 from models.Paginate import PaginationResult
 from error.exceptions import BadRequestException
 from  services import admin
 from schemas.admin import ChangeStateUser , GetUsersBy
 from schemas.auth import RegisterCsvResponse , Register
+from sqlalchemy import select
 
 allow_admins_only = RoleChecker([UserRole.ADMIN , UserRole.SUPER_ADMIN])
 allow_admin_only = RoleChecker([UserRole.ADMIN])
@@ -94,3 +95,16 @@ async def change_state_user(
     db: AsyncSession = Depends(get_db)
     ):
     return await admin.changeStateUserService(db , current_user , id , request_body.newState)
+
+#endpoint for test will be deleted
+@router.get(
+    "/test-fetch-user",
+    status_code=status.HTTP_200_OK
+)
+async def get_user(
+    db: AsyncSession = Depends(get_db)
+):
+    #TODO: delete this endpoint
+    user = await  db.execute(select(Student).where(Student.id == 4))
+    user = user.scalar_one_or_none()
+    return user

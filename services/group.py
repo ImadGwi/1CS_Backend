@@ -27,7 +27,6 @@ async def createGroupService(
         select(Student).where(Student.id == current_user.id)
     )
     student = result.scalar_one_or_none()
-    print(student.__dict__)
 
     if not student or student.role != UserRole.STUDENT:
         raise UnauthorizedException("Leader must be a student")
@@ -116,3 +115,10 @@ async def deleteGroupService(
     await db.delete(group)
     await db.commit()
     return {"message": "Group deleted successfully"}
+
+async def getAllGroupService(
+    db:AsyncSession
+    ):
+    groups = await db.execute(select(Group).options(selectinload(Group.students)))
+    groups = groups.scalars().all()
+    return [GroupResponse.model_validate(group) for group in groups]

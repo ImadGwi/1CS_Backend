@@ -29,3 +29,4 @@ class Group(Base):
      foreign_keys="Student.groupId"
     )
     join_reqs: Mapped[List["JoinReq"]] = relationship("JoinReq", back_populates="group")
+    hopes: Mapped[List["Hope"]] = relationship("Hope", back_populates="group")

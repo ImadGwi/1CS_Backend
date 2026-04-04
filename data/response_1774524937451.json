@@ -1,0 +1,123 @@
+[
+  {
+    "id": 1,
+    "createdAt": "2026-03-26T01:00:08",
+    "title": "amine grp",
+    "leaderId": 3,
+    "updatedAt": "2026-03-26T01:00:08",
+    "students": [
+      {
+        "id": 3,
+        "email": "amine.benali@school.dz",
+        "birthDate": "2001-04-12",
+        "role": "student",
+        "lastSeen": "2026-03-25T23:54:24",
+        "updatedAt": "2026-03-25T23:54:24",
+        "promo": 2026,
+        "groupId": 1,
+        "fullName": "Amine Benali",
+        "password": "$argon2id$v=19$m=65536,t=3,p=4$wiyygKvk4ROhSp8CjfhtoQ$bQY7H/a3PIRTB5tsw5vYk1enXLnhvZvIFBBC5Z82zaE",
+        "isActive": true,
+        "createdBy": 2,
+        "createdAt": "2026-03-25T23:54:24",
+        "studentId": "S001",
+        "avgNote": 15.2
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "createdAt": "2026-03-26T01:06:24",
+    "title": "imad grp2",
+    "leaderId": 12,
+    "updatedAt": "2026-03-26T01:06:24",
+    "students": [
+      {
+        "id": 12,
+        "email": "nour.belabbes@school.dz",
+        "birthDate": "2001-02-09",
+        "role": "student",
+        "lastSeen": "2026-03-25T23:54:25",
+        "updatedAt": "2026-03-25T23:54:25",
+        "promo": 2026,
+        "groupId": 2,
+        "fullName": "Nour Belabbes",
+        "password": "$argon2id$v=19$m=65536,t=3,p=4$KL4HxXflJAnZL5andHXm7g$adCD4oD7E+kRJfE+SabLuctT9ebpwJ3QCJGS/xZwS2Y",
+        "isActive": true,
+        "createdBy": 2,
+        "createdAt": "2026-03-25T23:54:25",
+        "studentId": "S010",
+        "avgNote": 17
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "createdAt": "2026-03-26T01:07:55",
+    "title": "imad grp2",
+    "leaderId": 11,
+    "updatedAt": "2026-03-26T01:07:55",
+    "students": [
+      {
+        "id": 8,
+        "email": "lina.zerrouki@school.dz",
+        "birthDate": "2000-03-11",
+        "role": "student",
+        "lastSeen": "2026-03-25T23:54:24",
+        "updatedAt": "2026-03-25T23:54:24",
+        "promo": 2026,
+        "groupId": 3,
+        "fullName": "Lina Zerrouki",
+        "password": "$argon2id$v=19$m=65536,t=3,p=4$/5cuBcfeFfE16Y31Ks4zAg$dtkNl63TWlRtxF5uj0NJ4X7FP3wcWPzuc+1mn0X7PwI",
+        "isActive": true,
+        "createdBy": 2,
+        "createdAt": "2026-03-25T23:54:24",
+        "studentId": "S006",
+        "avgNote": 15.9
+      },
+      {
+        "id": 11,
+        "email": "karim2.ouali@school.dz",
+        "birthDate": "2000-10-14",
+        "role": "student",
+        "lastSeen": "2026-03-25T23:54:25",
+        "updatedAt": "2026-03-25T23:54:25",
+        "promo": 2026,
+        "groupId": 3,
+        "fullName": "Karim Ouali",
+        "password": "$argon2id$v=19$m=65536,t=3,p=4$dawU56m2aJx0VdvbNWzWNw$16gsjpbgzDKtq7zgTnVxHtAl+zV4mRWDXpuPSnjTAag",
+        "isActive": true,
+        "createdBy": 2,
+        "createdAt": "2026-03-25T23:54:25",
+        "studentId": "S009",
+        "avgNote": 11.8
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "createdAt": "2026-03-26T11:41:31",
+    "title": "sarah grp 4",
+    "leaderId": 4,
+    "updatedAt": "2026-03-26T11:41:31",
+    "students": [
+      {
+        "id": 4,
+        "email": "sarah.mansouri@school.dz",
+        "birthDate": "2000-09-23",
+        "role": "student",
+        "lastSeen": "2026-03-25T23:54:24",
+        "updatedAt": "2026-03-25T23:54:24",
+        "promo": 2026,
+        "groupId": 4,
+        "fullName": "Sarah Mansouri",
+        "password": "$argon2id$v=19$m=65536,t=3,p=4$/mbxEnBVn3hArzFCBkH0qw$BA4z8ena+LheZvXS85H5h8KdMlIDbB2DGK02LYmRSPY",
+        "isActive": true,
+        "createdBy": 2,
+        "createdAt": "2026-03-25T23:54:24",
+        "studentId": "S002",
+        "avgNote": 14.8
+      }
+    ]
+  }
+]

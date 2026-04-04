@@ -7,13 +7,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from sqlalchemy.exc import IntegrityError
 
+from typing import List
+
 from schemas.hope import HopeCreate, HopeUpdate, HopeResponse
 from models.Hope import Hope
-from models.Users import User
+from models.Users import User , UserRole
 from models.Group import Group
 from models.Topic import Topic , TopicStatus
 
-from error.exceptions import BadRequestException , UnauthorizedException
+from error.exceptions import BadRequestException , UnauthorizedException ,NotFoundException
 
 
 async def createHopeService(body: HopeCreate, current_user: User, db: AsyncSession):
@@ -52,19 +54,35 @@ async def createHopeService(body: HopeCreate, current_user: User, db: AsyncSessi
     db.add(hope)
     await db.commit()
 
-#     query = (
-#     select(Hope)
-#     .where(Hope.id == hope.id)
-#     .options(
-#         selectinload(Hope.topic).selectinload(Topic.owner),
-#         selectinload(Hope.group).selectinload(Group.students),
-#     )
-# )    
+    #     query = (
+    #     select(Hope)
+    #     .where(Hope.id == hope.id)
+    #     .options(
+    #         selectinload(Hope.topic).selectinload(Topic.owner),
+    #         selectinload(Hope.group).selectinload(Group.students),
+    #     )
+    # )    
 
 
-#     result = await db.execute(query)
-#     hope = result.scalar_one()
+    #     result = await db.execute(query)
+    #     hope = result.scalar_one()
 
     await db.refresh(hope)
     return HopeResponse.model_validate(hope)
     return HopeResponse.model_validate(hope)
+
+
+async def getHopesByGroupService(groupId , current_user:User , db)-> List[HopeResponse]:
+
+    user = await db.execute(select(User).where(User.id==current_user.id))
+    user = user.scalar_one_or_none()
+
+    if user.role == UserRole.STUDENT:
+        if user.groupId != groupId:
+            raise UnauthorizedException(detail="You are not a member of this group")
+    
+    hopes = await db.execute(select(Hope).where(Hope.groupId == groupId).order_by(Hope.order))
+    hopes = hopes.scalars().all()
+    return [HopeResponse.model_validate(hope) for hope in hopes]
+
+

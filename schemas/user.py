@@ -47,9 +47,7 @@ class UserPrivate(UserPublic):
 
 
 
-class TeacherPublic(UserPublic):
-    rate: float
-    totalAssignedProjects: int
+
     
 
 
