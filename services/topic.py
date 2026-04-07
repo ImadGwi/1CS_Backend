@@ -13,16 +13,20 @@ from models.Group import Group
 from models.Hope import Hope
 from models.Management import Management
 from models.TopicTag import TopicTag
+from models.Session import SessionTypes
 from schemas.management import ManagementResponse , ManagementResponseFullJoin , ManagementCreate , ManagementResponseFullJoinWithUnassigned
 from schemas.topic import TopicTagAdd , TopicTagUpdate , TopicTagResponse
 from utils.paginate import paginate
 from error.exceptions import BadRequestException , UnauthorizedException
 from utils.update_model import update_model
 import utils.list_op as list_op
-
+from utils.session import is_current_session
 from services import  group 
 
 async def createTopicService(body: TopicCreate , current_user , db: AsyncSession):
+    if not await is_current_session(SessionTypes.TOPIC_SUBMISSION,db):
+        raise BadRequestException(detail="Topic submission session is not active")
+
     if body.status == TopicStatus.CLOSED and body.reservedGroup is None:
         raise BadRequestException(detail="reservedGroup must not be null when status is CLOSED")
     
@@ -286,7 +290,7 @@ async def attachTopicService(
     management = Management(
         groupId=body.groupId,
         topicId=body.topicId,
-        managerId=body.managerId,
+        managerId=topic.manager,
     )
     
     db.add(management)

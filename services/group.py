@@ -1,4 +1,3 @@
-from fastapi import Depends 
 from typing import Annotated
 
 from error.exceptions import BadRequestException
@@ -11,16 +10,22 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.Users import User , Student , UserRole
 from models.Group import Group
+from models.Session import SessionTypes
 
 from schemas.group import GroupCreate , GroupResponse
 
 from auth.auth import CurrentUser
+
+from utils.session import is_current_session
 
 async def createGroupService(
     group:GroupCreate,
     current_user,
     db: AsyncSession ,
     ):
+
+    if not await is_current_session(SessionTypes.TEAM_FORMATION , db) :
+        raise BadRequestException("Team formation session is not active")
 
 
     result = await db.execute(
@@ -41,7 +46,7 @@ async def createGroupService(
         students=[student]
     )
     db.add(newGroup)
-    await db.commit()
+    await db.flush()
     await db.refresh(newGroup)
 
     student.groupId = newGroup.id
@@ -57,8 +62,6 @@ async def createGroupService(
     group_with_students = result.scalar_one()
     
     return GroupResponse.model_validate(group_with_students)
-
-
 
 
 
@@ -80,7 +83,85 @@ async def createGroupService(
 #     return GroupResponse.model_validate(group)
 
 
+async def leaveGroupService(current_user , db: AsyncSession):
+    if not await is_current_session(SessionTypes.TEAM_FORMATION , db) :
+        raise BadRequestException("Team formation session is not active")
+    
+    student = await db.execute(
+        select(Student).where(Student.id == current_user.id)
+    )
+    student = student.scalar_one_or_none()
 
+    if student.groupId is None:
+        raise BadRequestException("You are not in a group")
+
+    group = await db.execute(
+        select(Group)
+        .options(selectinload(Group.students))
+        .where(Group.id == student.groupId)
+    )
+    group = group.scalar_one_or_none()
+
+
+    if group.leaderId == current_user.id:
+        if len(group.students) > 1:
+            raise BadRequestException(
+                "You can't leave the group because you are the leader, "
+                "you must transfer the leadership to another student first"
+                )
+        else:
+            await db.delete(group)
+            await db.commit()
+            return {"message": "Group deleted successfully"}
+    else:
+        student.groupId = None
+        db.add(student)
+        await db.commit()
+        return {"message": "Group left successfully"}
+    
+    
+    
+async def kickOffService(current_user , studentId: int, db: AsyncSession):
+    if not await is_current_session(SessionTypes.TEAM_FORMATION , db) :
+        raise BadRequestException("Team formation session is not active")
+
+    leader = await db.execute(select(Student).where(Student.id == current_user.id))
+    leader = leader.scalar_one_or_none()
+
+
+    group = await db.execute(
+        select(Group)
+        .options(selectinload(Group.students))
+        .where(Group.id == leader.groupId)
+    )
+    group = group.scalar_one_or_none()
+
+    if not group:
+        raise NotFoundException("Group")
+
+    if group.leaderId != leader.id:
+        raise UnauthorizedException("You are not the leader of this group")
+    
+    if current_user.id == studentId:
+        raise BadRequestException("You can't kick yourself off")
+
+    student = await db.execute(
+        select(Student).where(Student.id == studentId)
+    )
+    student = student.scalar_one_or_none()
+
+    if not student:
+        raise NotFoundException("Student")
+
+    if not student.groupId or student.groupId != group.id:
+        raise BadRequestException("Student is not in your group")
+
+    #TODO: Notify student that he is kicked-off (notification sys)
+
+    student.groupId = None
+    db.add(student)
+    # await db.commit()
+    return {"message": "Student kicked off successfully"}
 
 
 async def getGroupService(current_user , db: AsyncSession):

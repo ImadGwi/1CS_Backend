@@ -23,10 +23,23 @@ async def create_group_router(
     db: AsyncSession = Depends(get_db),
     ):
 
-    
-
     return await group.createGroupService(body , current_user , db)
 
+
+@router.post("/leave" ,status_code=status.HTTP_200_OK, description="Leave a group")
+async def leave_group_router(
+    current_user = Depends(allow_students),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await group.leaveGroupService(current_user , db)
+
+@router.post("/kick-off/{studentId}" ,status_code=status.HTTP_200_OK, description="Kick off a student from a group")
+async def kick_off_router(
+    studentId: int,
+    current_user = Depends(allow_students),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await group.kickOffService(current_user , studentId, db)
 
 @router.delete("/{groupId}" ,status_code=status.HTTP_200_OK, description="Delete a group")
 async def delete_group_router(
