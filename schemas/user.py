@@ -34,6 +34,9 @@ class TeacherPublic(UserPublic):
 class AdminPublic(UserPublic):
     isSuperAdmin: bool
 
+class CompanyPublic(UserPublic):
+    companyName: str
+
 class UserUpdate(BaseModel):
     fullName: str | None = None
     email: EmailStr | None = None
@@ -75,4 +78,5 @@ user_public_map = {
     UserRole.TEACHER: TeacherPublic,
     UserRole.ADMIN: AdminPublic,
     UserRole.SUPER_ADMIN: AdminPublic,
+    UserRole.COMPANY: CompanyPublic,
 }

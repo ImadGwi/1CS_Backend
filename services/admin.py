@@ -2,7 +2,7 @@ from fastapi import UploadFile
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Type , List
-from models.Users import User , Student , Teacher , Admin , UserRole ,SuperAdmin
+from models.Users import User , Student , Teacher , Admin , UserRole ,SuperAdmin, Company
 from models.Paginate import PaginationResult
 from auth.auth import CurrentUser , generate_random_password , hash_password , CurrentUser2
 from error.exceptions import NotFoundException , UnauthorizedException , BadRequestException , ConflictException
@@ -10,6 +10,7 @@ from utils.paginate import paginate
 from schemas.user import StudentPublic , TeacherPublic , AdminPublic , UserPublic
 
 from schemas.auth import RegisterCsvResponse , Register 
+from schemas.admin import GetUserByAtt
 
 def serialize_user(user: User):
     if isinstance(user, Student):
@@ -18,8 +19,9 @@ def serialize_user(user: User):
         return TeacherPublic.model_validate(user)
     elif isinstance(user, Admin):
         return AdminPublic.model_validate(user)
-    elif isinstance(user, SuperAdmin):
-        return AdminPublic.model_validate(user)
+  
+    elif isinstance(user, Company):
+        return CompanyPublic.model_validate(user)
     else:
         return UserPublic.model_validate(user)
 
@@ -30,6 +32,7 @@ ROLE_MODEL_MAP: dict[UserRole, Type[User]] = {
     UserRole.TEACHER: Teacher,
     UserRole.ADMIN: Admin,
     UserRole.SUPER_ADMIN: Admin,
+    UserRole.COMPANY: Company,
 }
 
 
@@ -263,3 +266,15 @@ async def changeStateUserService(
     await db.commit()
     await db.refresh(user)  
     return user
+
+
+async def getAllUsersByAnyAttributeService(
+    body: GetUserByAtt,
+    db: AsyncSession,
+):
+    query = select(User).where(getattr(User, body.attribute) == body.value)
+    result = await db.execute(query)
+    user = result.scalar_one_or_none()
+    if not user:
+        raise NotFoundException(resource="User")
+    return serialize_user(user)

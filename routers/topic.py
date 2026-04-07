@@ -9,8 +9,8 @@ from models.Users import User , UserRole
 from models.Paginate import PaginationResult
 from auth.auth import RoleChecker
 
-from schemas.topic import TopicCreate , TopicUpdate , GetTopic , TopicResponse , DecisionTopic , TopicTagAdd , TopicTagUpdate , TopicTagResponse
-from schemas.management import ManagementCreate ,  ManagementResponse , ManagementResponseFullJoin , ManagementResponseFullJoinWithUnassigned
+from schemas.topic import TopicCreate , TopicUpdate , GetTopic , TopicResponse , DecisionTopic , TopicTagAdd , TopicTagUpdate , TopicTagResponse , GetTopicsByTags
+from schemas.management import ManagementCreate ,  ManagementResponse , ManagementResponseFullJoin , ManagementResponseFullJoinWithUnassigned, AssignOtherManagers
 from services import topic
 
 from error.exceptions import BadRequestException
@@ -69,6 +69,20 @@ async def get_topics_router(
     ):
     return await topic.getTopicsService(body , page , page_size , current_user , db)
 
+@router.post("/tag",
+    status_code=status.HTTP_200_OK,
+    response_model=PaginationResult[TopicResponse],
+    description="Get Topic by tags"
+    )
+async def get_topics_by_tags_router(
+    body: GetTopicsByTags,
+    page: int = Query(default=1 , ge=1),
+    page_size: int = Query(default=10 , ge=1),
+    current_user = Depends(allow_read),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await topic.getTopicsByTagsService(body , page , page_size , None , db)
+
 @router.post("/add-tag/{topicId}",
     status_code=status.HTTP_200_OK,
     response_model=TopicResponse,
@@ -81,6 +95,7 @@ async def add_tag_router(
     db: AsyncSession = Depends(get_db),
     ):
     return await topic.addTagService(topicId , body , current_user , db)
+
 
 
 @router.patch("/update-tag/{tagId}",
@@ -98,6 +113,20 @@ async def update_tag_router(
 
 
 
+@router.patch("/assign-managers",
+    status_code=status.HTTP_200_OK,
+    response_model=ManagementResponse,
+    description="Assign a list of secondary managers (teachers) to an existing management record"
+    )
+async def assign_managers_router(
+    body: AssignOtherManagers,
+    current_user = Depends(allow_decision),
+    db: AsyncSession = Depends(get_db),
+    ):
+    
+    return await topic.assignOtherManagersService(body, current_user, db)
+
+
 @router.patch("/{topicId}",
     status_code=status.HTTP_200_OK,
     response_model=TopicResponse,
@@ -113,6 +142,8 @@ async def update_topic_router(
         raise BadRequestException("Topic id does not match")
     return await topic.updateTopicService(body , current_user , db)
 
+
+
 @router.delete("/{topicId}",
     status_code=status.HTTP_204_NO_CONTENT,
     description="Delete a topic"
@@ -127,7 +158,10 @@ async def delete_topic_router(
 @router.post("/decision",
     status_code=status.HTTP_200_OK,
     response_model=TopicResponse,
-    description="Approve or reject a topic only admin can do this"
+    description="""
+    Approve or reject a topic only admin can do this \n
+    when you reject a topic you should send a reason\n
+    """
     )
 async def decision_topic_router(
     body: DecisionTopic,
@@ -149,6 +183,7 @@ async def attach_topic_to_group(
     ):
 
     return await topic.attachTopicService(body , current_user , db)
+
 
 
 @router.post("/random-attach" ,

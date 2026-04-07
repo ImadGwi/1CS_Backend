@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional , List
 from error.exceptions import NotFoundException
 from models.Paginate import PaginationResult
-from models.Users import UserRole , User
+from models.Users import UserRole , User  , Teacher
 from models.Group import Group
 from models.Hope import Hope
 from models.Management import Management
@@ -103,6 +103,34 @@ async def getTopicsService(
         total=total,
         total_pages=total // page_size + (1 if total % page_size else 0),
         items=topics
+    )
+
+
+async def getTopicsByTagsService(
+    body,
+    page,
+    page_size,
+    current_user,
+    db
+    ):
+    
+    query = select(Topic).options(
+        selectinload(Topic.tags),
+        selectinload(Topic.owner)
+    )
+
+    if body.labels and len(body.labels) > 0:
+        for label in body.labels:
+            query = query.where(Topic.tags.any(TopicTag.label.ilike(f"%{label}%")))
+
+    items, total = await paginate(db, query, page, page_size)
+
+    return PaginationResult(
+        page=page,
+        page_size=page_size,
+        total=total,
+        total_pages=total // page_size + (1 if total % page_size else 0),
+        items=items
     )
 
 
@@ -243,6 +271,11 @@ async def decisionTopicService(
 
     topic.status = body.status
     topic.decisionBy = current_user.id
+    if body.status == TopicStatus.REJECTED:
+        topic.manager = None
+        if not body.reason:
+            raise BadRequestException(detail="Reason is required for rejected topic")
+        topic.reason = body.reason
 
     if old_status == TopicStatus.CLOSED:
         #assign closed topic to reserved group  
@@ -287,10 +320,21 @@ async def attachTopicService(
     if topic.actualGroupNumber >= topic.maxGroupNumber:
         raise BadRequestException(detail="Topic is full")
     
+    if body.managerId:
+        teacher = await db.execute(select(Teacher).where(Teacher.id == body.managerId))
+        teacher = teacher.scalar_one_or_none()
+        if not teacher:
+            raise NotFoundException(resource="Teacher")
+        
+        body.otherManagers = [managerId for managerId in body.otherManagers if managerId != body.managerId]
+    
+    body.otherManagers = list(set(body.otherManagers))
+    
     management = Management(
         groupId=body.groupId,
         topicId=body.topicId,
         managerId=topic.manager,
+        otherManagers=body.otherManagers
     )
     
     db.add(management)
@@ -301,6 +345,39 @@ async def attachTopicService(
     await db.refresh(management)
     await db.refresh(topic)
     
+    return ManagementResponse.model_validate(management)
+
+async def assignOtherManagersService(
+    body,
+    current_user,
+    db
+    ):
+
+    management = await db.execute(select(Management).where(Management.id == body.managementId))
+    management = management.scalar_one_or_none()
+    
+    if not management:
+        raise NotFoundException(resource="Management")
+    
+    for managerId in body.otherManagers:
+        teacher = await db.execute(select(Teacher).where(Teacher.id == managerId))
+        teacher = teacher.scalar_one_or_none()
+        if not teacher:
+            raise NotFoundException(resource="Teacher")
+    body.otherManagers = [managerId for managerId in body.otherManagers if managerId != management.managerId]
+        
+    # Assign the list of IDs directly since it's a JSON column
+    if management.otherManagers:
+        management.otherManagers.extend(body.otherManagers)
+    else:
+        management.otherManagers = body.otherManagers
+
+    #ensure value into json att are unique
+    management.otherManagers = list(set(management.otherManagers))
+
+    await db.commit()
+    await db.refresh(management)
+
     return ManagementResponse.model_validate(management)
 
 async def attachTopicNoCommitService(

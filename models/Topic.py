@@ -29,6 +29,7 @@ class Topic(Base):
     docUrl: Mapped[str | None] = mapped_column(String(255), nullable=True)    
     
     status :Mapped[TopicStatus] = mapped_column(default=TopicStatus.PENDING)
+    reason : Mapped[str | None] = mapped_column(String(255), nullable=True)
     
     reservedGroup : Mapped[int | None] = mapped_column(Integer, ForeignKey("groups.id"), nullable=True)
 

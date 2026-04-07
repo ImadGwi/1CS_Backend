@@ -18,6 +18,10 @@ from models.Session import SessionTypes
 from utils.session import is_current_session
 from error.exceptions import BadRequestException , UnauthorizedException ,NotFoundException
 
+from utils.paginate import paginate 
+from models.Paginate import PaginationResult
+
+
 
 async def createHopeService(body: HopeCreate, current_user: User, db: AsyncSession):
     
@@ -90,3 +94,23 @@ async def getHopesByGroupService(groupId , current_user:User , db)-> List[HopeRe
     return [HopeResponse.model_validate(hope) for hope in hopes]
 
 
+
+
+async def getAllGroupsWithHopesService(page:int , size:int , db:AsyncSession):
+    
+    query = (
+        select(Group)
+        .options(
+            selectinload(Group.hopes)
+        )
+    )
+    
+    groups , total = await paginate(db , query , page , size)
+    
+    return PaginationResult(
+        page=page,
+        page_size=size,
+        total=total,
+        total_pages=total // size + (1 if total % size else 0),
+        items=groups
+    )
