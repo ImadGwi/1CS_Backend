@@ -8,7 +8,7 @@ from models.Users import UserRole , User ,Student
 from models.Paginate import PaginationResult
 from error.exceptions import BadRequestException
 from  services import admin
-from schemas.admin import ChangeStateUser , GetUsersBy
+from schemas.admin import ChangeStateUser , GetUsersBy , GetUserByAtt
 from schemas.auth import RegisterCsvResponse , Register
 from sqlalchemy import select
 
@@ -96,6 +96,25 @@ async def change_state_user(
     ):
     return await admin.changeStateUserService(db , current_user , id , request_body.newState)
 
+
+@router.post(
+    "/user-by-any-attribute",
+    # response_model=UserPublic, 
+    status_code=status.HTTP_200_OK,
+    description="""
+    Get all users by any attribute
+    send None for any attribute to get all users
+    send True for isActive to get all active users
+    send False for isActive to get all inactive users
+    """
+)
+async def get_all_users_by_any_attribute(
+    body : GetUserByAtt,
+    # current_user:CurrentUser,
+    db: AsyncSession = Depends(get_db)
+):
+    return await admin.getAllUsersByAnyAttributeService( body,db)
+
 #endpoint for test will be deleted
 @router.get(
     "/test-fetch-user",
@@ -107,4 +126,10 @@ async def get_user(
     #TODO: delete this endpoint
     user = await  db.execute(select(Student).where(Student.id == 4))
     user = user.scalar_one_or_none()
-    return user
+    # user.remove_attribute("password")
+
+
+    user_dict = user.__dict__
+    user_dict.pop("_sa_instance_state")
+    user_dict.pop("password")
+    return user_dict

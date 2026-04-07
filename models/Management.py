@@ -1,6 +1,7 @@
 from db.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship 
-from sqlalchemy import String, Integer, DateTime , Float , ForeignKey , Boolean , Text
+from sqlalchemy import String, Integer, DateTime , Float , ForeignKey , Boolean , Text , JSON
+from sqlalchemy.ext.mutable import MutableList
 from datetime import datetime , date
 from typing import TYPE_CHECKING
 
@@ -17,6 +18,7 @@ class Management(Base):
     groupId: Mapped[int] = mapped_column(Integer ,  ForeignKey("groups.id") ,nullable=False )
     topicId : Mapped[int] = mapped_column(Integer , ForeignKey("topics.id") , nullable=False)
     managerId : Mapped[int] = mapped_column(Integer , ForeignKey("teachers.id") , nullable=True)
+    otherManagers : Mapped[list[int]] = mapped_column(MutableList.as_mutable(JSON) , nullable=True)
     
     #relationships
     group: Mapped["Group"] = relationship("Group")
@@ -25,3 +27,5 @@ class Management(Base):
 
     createdAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+    

@@ -2,6 +2,7 @@ from db.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship 
 from sqlalchemy import String, Integer, DateTime , Float , ForeignKey , Boolean , Text,Date
 from datetime import datetime , date
+from typing import List
 
 
 #to implement Later 
@@ -21,4 +22,5 @@ class Year(Base):
 
     
 
-    
+    #relationships
+    specialties: Mapped[List["Specialty"]] = relationship("Specialty", back_populates="year")

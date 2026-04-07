@@ -10,6 +10,13 @@ class ManagementBase(BaseModel):
     groupId: int
     topicId: int
     managerId: Optional[int] = None
+    otherManagers: Optional[list[int]] = None
+
+    model_config = ConfigDict(from_attributes=True)
+    
+class AssignOtherManagers(BaseModel):
+    managementId: int
+    otherManagers: List[int]
 
     model_config = ConfigDict(from_attributes=True)
     

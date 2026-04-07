@@ -9,3 +9,4 @@ from .hope import router as hope_topic
 from .otp import router as otp_router
 from .notification import router as notification_router
 from .message import router as message_router
+from .specialty import router as specialty_router

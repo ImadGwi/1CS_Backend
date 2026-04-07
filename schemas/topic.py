@@ -75,7 +75,14 @@ class DecisionTopic(BaseModel):
     id : int
     status : TopicStatus
     managerId : Optional[int] = Field(default=None)
+    reason : Optional[str] = Field(default=None)
 
     model_config = ConfigDict(from_attributes=True)
 
 
+class GetTopicsByTags(BaseModel):
+    
+        
+    labels : List[str]
+
+    model_config = ConfigDict(from_attributes=True)

@@ -13,3 +13,4 @@ from .Otp import Otp
 from .Notifications import Notification , NotificationType
 from .Message import Message , MessageType
 from .MessageRead import MessageRead
+from .specialty import Specialty , SpecialtyCode

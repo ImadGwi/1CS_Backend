@@ -1,9 +1,10 @@
 from pydantic import BaseModel , ConfigDict 
-from typing import List , Optional
+from typing import List , Optional , TYPE_CHECKING
 from datetime import datetime
 
-from schemas.topic import TopicResponse 
-from schemas.group import GroupResponse
+if TYPE_CHECKING:
+    from schemas.topic import TopicResponse 
+    from schemas.group import GroupResponse
 
 
 class HopeBase(BaseModel):
