@@ -17,8 +17,8 @@ class Session(Base):
     __tablename__ = "sessions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True , autoincrement=True , index=True)
-    sessionType : Mapped[SessionTypes] =mapped_column(String(30))
-    
+    sessionType : Mapped[SessionTypes] =mapped_column(String(30) , unique=True)
+    #TODO: make type as unique with no allwoing null 
     startDate: Mapped[date] = mapped_column(Date, default=date.today())
     endDate: Mapped[Date] = mapped_column(Date)
     year_id : Mapped[int] = mapped_column(Integer , ForeignKey("years.id"))

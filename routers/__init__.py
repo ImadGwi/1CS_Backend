@@ -7,3 +7,5 @@ from .uploadFile import router as uploadFile_router
 from .topic import router as topic_router
 from .hope import router as hope_topic
 from .otp import router as otp_router
+from .notification import router as notification_router
+from .message import router as message_router

@@ -18,12 +18,12 @@ async def createSession(
         current_user : CurrentUser ,
         db : AsyncSession):
     
-    result = await db.execute(select(Admin).where(Admin.id == current_user.id))
+    # result = await db.execute(select(Admin).where(Admin.id == current_user.id))
 
-    admin = result.scalar_one_or_none()
+    # admin = result.scalar_one_or_none()
 
-    if not admin or admin.role != UserRole.ADMIN : 
-        raise UnauthorizedException("the user should be Admin")
+    # if not admin or admin.role != UserRole.ADMIN : 
+    #     raise UnauthorizedException("the user should be Admin")
     
     result2 = await db.execute(select(Year).where(Year.id == session_obj.year_id))
     
@@ -57,17 +57,17 @@ async def updateSession(
         current : CurrentUser , 
         db : AsyncSession
 ):
-    result = await db.execute(select(Admin).where(Admin.id == current.id))
+    # result = await db.execute(select(Admin).where(Admin.id == current.id))
 
-    admin = result.scalar_one_or_none()
+    # admin = result.scalar_one_or_none()
 
-    if not admin or admin.role != UserRole.ADMIN : 
-        raise UnauthorizedException("the user should be Admin")
+    # if not admin or admin.role != UserRole.ADMIN : 
+    #     raise UnauthorizedException("the user should be Admin")
     
     result = await db.execute(select(Session).where(Session.id == id))
     session = result.scalar_one_or_none()
     if not session:
-        raise NotFoundException(f"Session {id} not found")
+        raise NotFoundException(identifier=id , identifier_type="Session")
 
     update_data = session_obj.model_dump(exclude_none=True)
     for field , value in update_data.items() : 
@@ -87,12 +87,12 @@ async def giveSession(
         db : AsyncSession
 ) -> SessionResponse :
     
-    result = await db.execute(select(Admin).where(Admin.id == current.id))
+    # result = await db.execute(select(Admin).where(Admin.id == current.id))
 
-    admin = result.scalar_one_or_none()
+    # admin = result.scalar_one_or_none()
 
-    if not admin or admin.role != UserRole.ADMIN : 
-        raise UnauthorizedException("the user should be Admin")
+    # if not admin or admin.role != UserRole.ADMIN : 
+    #     raise UnauthorizedException("the user should be Admin")
     
     result = await db.execute(select(Session).where(Session.id == session_id))
     session = result.scalar_one_or_none()
@@ -105,12 +105,12 @@ async def giveSession(
 
 async def get_active_sessions(current : CurrentUser , db: AsyncSession) -> list[SessionResponse] :
     
-    result = await db.execute(select(Admin).where(Admin.id == current.id))
+    # result = await db.execute(select(Admin).where(Admin.id == current.id))
 
-    admin = result.scalar_one_or_none()
+    # admin = result.scalar_one_or_none()
 
-    if not admin or admin.role != UserRole.ADMIN : 
-        raise UnauthorizedException("the user should be Admin")
+    # if not admin or admin.role != UserRole.ADMIN : 
+    #     raise UnauthorizedException("the user should be Admin")
     
     
     now = date.today()

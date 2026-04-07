@@ -14,12 +14,16 @@ from models.Hope import Hope
 from models.Users import User , UserRole
 from models.Group import Group
 from models.Topic import Topic , TopicStatus
-
+from models.Session import SessionTypes
+from utils.session import is_current_session
 from error.exceptions import BadRequestException , UnauthorizedException ,NotFoundException
 
 
 async def createHopeService(body: HopeCreate, current_user: User, db: AsyncSession):
     
+    if not await is_current_session(SessionTypes.TOPIC_SELECTION , db) :
+        raise BadRequestException("Topic selection session is not active")
+
     group = await db.execute(select(Group).where(Group.id == body.groupId))
     group = group.scalar_one_or_none()
     if not group:
