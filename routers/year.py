@@ -25,7 +25,7 @@ async def get_all_years(
     current_user = Depends(allow_read),
     db : AsyncSession = Depends(get_db)
 ): 
-    return await allYears(current_user=current_user , db=db)
+    return await allYears(db=db)
 
 @router.get("/ongoing" , 
     status_code=status.HTTP_200_OK ,
@@ -36,7 +36,7 @@ async def get_my_year(
     current_user = Depends(allow_read),
     db : AsyncSession = Depends(get_db)
 ): 
-    return await myUnivYear(current_user=current_user , db=db)
+    return await myUnivYear( db=db)
 
 @router.post("/create" , 
     status_code=status.HTTP_200_OK ,
@@ -48,7 +48,7 @@ async def create_year(
     current_user = Depends(allow_admin),
     db : AsyncSession = Depends(get_db)
 ): 
-    return await openUnivYear(data= data ,current_user=current_user , db=db)
+    return await openUnivYear(data= data , db=db)
 
 @router.patch("/modify" , 
     status_code=status.HTTP_200_OK ,
@@ -60,15 +60,15 @@ async def update_year(
     current_user = Depends(allow_admin),
     db : AsyncSession = Depends(get_db)
 ): 
-    return await modifyYear(data= data ,current_user=current_user , db=db)
+    return await modifyYear(data= data , db=db)
 
-@router.delete("/{id}/delete" , 
+@router.delete("/delete" , 
     status_code=status.HTTP_200_OK ,
     description="delete year" )
 
 async def delete_year(
-    id  : int ,
+    year  : YearModify ,
     current_user = Depends(allow_admin),
     db : AsyncSession = Depends(get_db)
 ): 
-    return await removeYear(id= id ,current_user=current_user , db=db)
+    return await removeYear(id= year.id , db=db)

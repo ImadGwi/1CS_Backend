@@ -9,15 +9,8 @@ from datetime import   date
 
 async def openUnivYear(
         data : YearCreate,
-        current_user : CurrentUser,
         db : AsyncSession
 ) -> YearResponse:
-    result = await db.execute(select(Admin).where(Admin.id == current_user.id))
-
-    admin = result.scalar_one_or_none()
-
-    if not admin or admin.role != UserRole.ADMIN : 
-        raise UnauthorizedException("the user should be Admin")
     
     overlap_result = await db.execute(
         select(Year).where(
@@ -46,16 +39,8 @@ async def openUnivYear(
     return new_year
 
 async def myUnivYear(
-        current_user : CurrentUser,
         db : AsyncSession
-) -> YearResponse:
-    result = await db.execute(select(Admin).where(Admin.id == current_user.id))
-
-    admin = result.scalar_one_or_none()
-
-    if not admin or admin.role != UserRole.ADMIN : 
-        raise UnauthorizedException("the user should be Admin")
-    
+) -> YearResponse: 
     now = date.today()
 
     my_year = await db.execute(
@@ -71,52 +56,31 @@ async def myUnivYear(
 
 async def removeYear(
         id : int,
-        current_user : CurrentUser,
         db : AsyncSession
 ) -> YearResponse:
-    result = await db.execute(select(Admin).where(Admin.id == current_user.id))
-
-    admin = result.scalar_one_or_none()
-
-    if not admin or admin.role != UserRole.ADMIN : 
-        raise UnauthorizedException("the user should be Admin")
     
     await db.execute(delete(Year).where(Year.id == id))
     await db.commit()
 
 async def allYears(
-        current_user : CurrentUser,
+        
         db : AsyncSession     
 )-> list[YearResponse]:
-    result = await db.execute(select(Admin).where(Admin.id == current_user.id))
-
-    admin = result.scalar_one_or_none()
-
-    if not admin or admin.role != UserRole.ADMIN : 
-        raise UnauthorizedException("the user should be Admin")
     
     result = await db.execute(select(Year))
     return result.scalars().all()
 
 async def modifyYear(
         data : YearModify,
-        current_user : CurrentUser,
         db : AsyncSession     
 ) -> YearResponse: 
     
-    result = await db.execute(select(Admin).where(Admin.id == current_user.id))
-
-    admin = result.scalar_one_or_none()
-
-    if not admin or admin.role != UserRole.ADMIN : 
-        raise UnauthorizedException("the user should be Admin")
-    
-    result = await db.execute(select(Year).where(Year.id == id))
+    result = await db.execute(select(Year).where(Year.id == data.id))
     year_data = result.scalar_one_or_none()
 
 
     if not year_data : 
-        raise NotFoundException(f"Year {id} not found")
+        raise NotFoundException(resource="year" , identifier=id)
     
     if data.endDate <= data.startDate:
         raise ValidationException("The updated endDate cannot be before the startDate")

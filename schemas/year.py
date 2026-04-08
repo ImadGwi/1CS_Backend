@@ -28,7 +28,6 @@ class YearResponse(BaseModel):
     @computed_field
     @property
     def isActive(self) -> bool:
-        # This is where the magic happens. No DB column needed.
         now = date.today()
         return self.startDate <= now <= self.endDate
 
