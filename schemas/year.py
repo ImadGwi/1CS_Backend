@@ -17,6 +17,7 @@ class YearCreate(BaseModel):
         return self
     
 class YearResponse(BaseModel):
+    id: int
     startDate: date 
     endDate: date
     maxGroupNumber : int
