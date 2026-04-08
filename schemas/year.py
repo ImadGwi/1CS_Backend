@@ -30,7 +30,7 @@ class YearResponse(BaseModel):
     @property
     def isActive(self) -> bool:
         now = date.today()
-        return self.startDate <= now <= self.endDate
+        return self.startDate <= now < self.endDate
 
 
 

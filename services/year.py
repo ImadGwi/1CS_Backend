@@ -47,7 +47,7 @@ async def myUnivYear(
         select(Year).where(
             and_(
                 now >= Year.startDate ,
-                now <= Year.endDate
+                now < Year.endDate
             )
         )
     )
