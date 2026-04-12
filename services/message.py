@@ -1,7 +1,6 @@
 from sqlalchemy import select, func, and_
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.dialects.mysql import insert as mysql_insert
 
 from models.Message import Message, MessageType
 from models.MessageRead import MessageRead

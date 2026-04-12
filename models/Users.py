@@ -82,6 +82,7 @@ class Student(User):
     avgNote: Mapped[float | None] = mapped_column(Float, default=None)
 
     groupId: Mapped[int] = mapped_column(Integer, ForeignKey("groups.id" , ondelete="SET NULL"), nullable=True)
+    specialtyId: Mapped[int] = mapped_column(Integer, ForeignKey("specialties.id" , ondelete="SET NULL"), nullable=True)
 
 
     group: Mapped["Group"] = relationship("Group", back_populates="students" , foreign_keys="Student.groupId")

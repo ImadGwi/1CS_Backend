@@ -1,9 +1,10 @@
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from models.specialty import Specialty
 from models.Year import Year
+from models.Users import Student
 from models.Paginate import PaginationResult
-from schemas.specialty import SpecialtyCreate, SpecialtyUpdate
+from schemas.specialty import SpecialtyCreate, SpecialtyUpdate, SpecialtyStatistic, SpecialtyStatisticResponse
 from error.exceptions import NotFoundException, BadRequestException
 
 from utils.paginate import paginate
@@ -74,3 +75,19 @@ async def deleteSpecialtyService(specialtyId: int, db: AsyncSession):
     await db.delete(specialty)
     await db.commit()
     return None
+
+
+async def getSpecialtyCategoryService(db: AsyncSession):
+    result = await db.execute(
+        select(Student.specialtyId, func.count(Student.id).label("studentCount"))
+        .group_by(Student.specialtyId)
+    )
+    
+    rows = result.all()
+    categories = [{"specialtyId": row.specialtyId, "studentCount": row.studentCount} for row in rows]
+    total_students = sum(cat["studentCount"] for cat in categories)
+    
+    return {
+        "studentCount": total_students,
+        "categories": categories
+    }

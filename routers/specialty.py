@@ -6,8 +6,9 @@ from models.Users import UserRole
 from models.Paginate import PaginationResult
 from auth.auth import RoleChecker
 
-from schemas.specialty import SpecialtyCreate, SpecialtyUpdate, SpecialtyResponse
+from schemas.specialty import SpecialtyCreate, SpecialtyUpdate, SpecialtyResponse, SpecialtyStatistic, SpecialtyStatisticResponse
 from services import specialty
+
 
 router = APIRouter(
     prefix="/specialty",
@@ -57,6 +58,21 @@ async def get_specialties_by_year_router(
     db: AsyncSession = Depends(get_db),
 ):
     return await specialty.getSpecialtiesByYearService(yearId, page, page_size, db)
+
+
+
+
+@router.get(
+    "/category" ,
+    status_code=status.HTTP_200_OK,
+    response_model=SpecialtyStatisticResponse,
+    description="Get the number of students in each specialty"
+)
+async def get_student_specialty_statistic(
+    db: AsyncSession = Depends(get_db),
+    # current_user: User = Depends(allow_read)
+):
+    return await specialty.getSpecialtyCategoryService(db)
 
 
 @router.get("/{specialtyId}",
