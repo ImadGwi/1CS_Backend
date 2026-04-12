@@ -37,8 +37,8 @@ class Settings(BaseSettings):
     LOG_LEVEL: str = "INFO"
 
     # --- Redis ---
-    REDIS_HOST: str | None = None
-    REDIS_PORT: int | None = None
+    REDIS_URL: str
+    CACHE_TTL: int = 3600
 
     # --- Gmail SMTP ---
     GMAIL_USER: str
@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     # CLOUDINARY_API_SECRET: str
 
     CLOUDINARY_URL: str
+
+    # --- Message Encryption ---
+    MSG_ENCRYPT_KEY: SecretStr
 
     # ---------------------------------
     # Computed Property (clean & safe)
