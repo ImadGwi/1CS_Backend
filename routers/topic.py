@@ -49,7 +49,7 @@ async def get_topic_router(
     current_user = Depends(allow_read),
     db: AsyncSession = Depends(get_db),
     ):
-    return await topic.getTopicByIdService(topicId , current_user , db)
+    return await topic.getTopicByIdService(topicId , db)
 
 @router.post("/all-by-status",
     status_code=status.HTTP_200_OK,
@@ -67,7 +67,7 @@ async def get_topics_router(
     current_user = Depends(allow_read),
     db: AsyncSession = Depends(get_db),
     ):
-    return await topic.getTopicsService(body , page , page_size , current_user , db)
+    return await topic.getTopicsService(body , page , page_size , db)
 
 @router.post("/tag",
     status_code=status.HTTP_200_OK,
@@ -81,7 +81,7 @@ async def get_topics_by_tags_router(
     current_user = Depends(allow_read),
     db: AsyncSession = Depends(get_db),
     ):
-    return await topic.getTopicsByTagsService(body , page , page_size , None , db)
+    return await topic.getTopicsByTagsService(body , page , page_size , db)
 
 @router.post("/add-tag/{topicId}",
     status_code=status.HTTP_200_OK,
@@ -109,7 +109,7 @@ async def update_tag_router(
     current_user = Depends(allow_create),
     db: AsyncSession = Depends(get_db),
     ):
-    return await topic.updateTagService(tagId , body , current_user , db)
+    return await topic.updateTagService(tagId , body , db , current_user)
 
 
 
@@ -168,7 +168,7 @@ async def decision_topic_router(
     current_user = Depends(allow_decision),
     db: AsyncSession = Depends(get_db),
     ):
-    return await topic.decisionTopicService(body, current_user , db)
+    return await topic.decisionTopicService(body , current_user=current_user , db=db)
 
 
 @router.post("/attach" ,
@@ -182,7 +182,7 @@ async def attach_topic_to_group(
     db : AsyncSession = Depends(get_db),
     ):
 
-    return await topic.attachTopicService(body , current_user , db)
+    return await topic.attachTopicService(body , db)
 
 
 

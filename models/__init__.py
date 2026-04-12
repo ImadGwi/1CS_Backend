@@ -4,7 +4,7 @@ from .Group import Group
 from .JoinReq import JoinReq , JoinReqStatus , JoinReqType
 from .Document import Document
 from .Topic import Topic , TopicStatus
-from .Management import Management
+from .Management import Management , ProgressStatus
 from .Hope import Hope
 from .TopicTag import TopicTag, TagType
 from .Year import Year

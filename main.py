@@ -63,7 +63,7 @@ app.add_exception_handler(Exception, general_exception_handler)
 
 
 
-
+app.include_router(routers.management.router ,prefix=settings.API_PREFIX) 
 app.include_router(routers.specialty_router ,prefix=settings.API_PREFIX) 
 app.include_router(routers.message_router ,prefix=settings.API_PREFIX)
 app.include_router(routers.auth.router ,prefix=settings.API_PREFIX) 

@@ -23,3 +23,11 @@ class SpecialtyUpdate(BaseModel):
 
 class SpecialtyResponse(SpecialtyBase):
     id: int
+
+class SpecialtyStatistic(BaseModel):
+    specialtyId: Optional[int]
+    studentCount: int
+
+class SpecialtyStatisticResponse(BaseModel):
+    studentCount: int
+    categories: List[SpecialtyStatistic]

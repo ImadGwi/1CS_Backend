@@ -18,6 +18,7 @@ class UserPublic(BaseModel):
 class StudentPublic(UserPublic):
     studentId: Optional[str] = None
     groupId: Optional[int] = None
+    specialtyId: Optional[int] = None
     promo: int
     avgNote: float | None
 

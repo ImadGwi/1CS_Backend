@@ -55,7 +55,6 @@ async def createTopicService(body: TopicCreate , current_user , db: AsyncSession
 
 async def getTopicByIdService(
     topicId: int,
-    current_user,
     db: AsyncSession,
     ):
     result = await db.execute(
@@ -79,11 +78,10 @@ async def getTopicsService(
     body,
     page,
     page_size,      
-    current_user,
     db
     ):
     
-    query = select(Topic)
+    query = select(Topic).options(selectinload(Topic.owner)).options(selectinload(Topic.tags))
 
     if body.status:
         query = query.where(Topic.status == body.status)
@@ -110,7 +108,6 @@ async def getTopicsByTagsService(
     body,
     page,
     page_size,
-    current_user,
     db
     ):
     
@@ -161,15 +158,18 @@ async def addTagService(
 
 
 
-async def updateTagService(tagId, body, current_user, db):
+async def updateTagService(tagId, body, db , current_user):
 
     result = await db.execute(
-        select(TopicTag).where(TopicTag.id == tagId)
+        select(TopicTag).where(TopicTag.id == tagId).options(selectinload(TopicTag.topic))
     )
     tag = result.scalar_one_or_none()
 
     if not tag:
         raise NotFoundException("Tag")
+
+    if current_user.id != tag.topic.createdBy:
+        raise UnauthorizedException(detail="Only the owner of topic can update it ")
 
     # update_data = body.model_dump(exclude_unset=True)
 
@@ -285,7 +285,6 @@ async def decisionTopicService(
             groupId=topic.reservedGroup,
             managerId=topic.manager
         ),
-        current_user=current_user,
         db=db
        )
        
@@ -301,7 +300,6 @@ async def decisionTopicService(
 
 async def attachTopicService(
     body,
-    current_user,
     db
     ):
 

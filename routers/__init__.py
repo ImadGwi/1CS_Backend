@@ -10,3 +10,4 @@ from .otp import router as otp_router
 from .notification import router as notification_router
 from .message import router as message_router
 from .specialty import router as specialty_router
+from .management import router as management_router
