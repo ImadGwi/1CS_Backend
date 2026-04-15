@@ -1,0 +1,115 @@
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
+from typing import Optional
+
+from schemas.defense import DefenseCreate, DefenseUpdate, DefenseResponse, DefenseFullJoin
+from models.Defense import Defense
+from models.Users import Teacher
+from error.exceptions import NotFoundException, BadRequestException
+from utils.paginate import paginate
+from utils.session import has_datetime_conflict
+from models.Paginate import PaginationResult
+from services.management import getManagementService
+
+async def createDefenseService(defense: DefenseCreate, db: AsyncSession) -> DefenseResponse:
+    # Ensure management exists
+    management = await getManagementService(defense.managementId, db)
+
+    # Validate defenseHead
+    if defense.defeanseHead:
+        head_result = await db.execute(select(Teacher).where(Teacher.id == defense.defeanseHead))
+        if not head_result.scalar_one_or_none():
+            raise BadRequestException(detail=f"Defense head ID .")
+
+    # Validate defenseJury (integrity)
+    if defense.defeanseJury:
+        jury_ids = [jury.ID for jury in defense.defeanseJury]
+        if jury_ids:
+            jury_result = await db.execute(select(Teacher).where(Teacher.id.in_(jury_ids)))
+            found_teachers = jury_result.scalars().all()
+            found_ids = {t.id for t in found_teachers}
+            missing = set(jury_ids) - found_ids
+            if missing:
+                raise BadRequestException(detail=f"Jury member(s) not found as Teachers: {missing}")
+
+    if defense.defenseLocation and defense.startDefenseDate and defense.endDefenseDate:
+        result_defenses = await db.execute(select(Defense).where(Defense.defenseLocation == defense.defenseLocation))
+        existing_defenses = result_defenses.scalars().all()
+        for existing in existing_defenses:
+            if existing.startDefenseDate and existing.endDefenseDate:
+                if has_datetime_conflict(
+                    defense.startDefenseDate,
+                    defense.endDefenseDate,
+                    existing.startDefenseDate,
+                    existing.endDefenseDate
+                ):
+                    raise BadRequestException(detail="Room conflict detected for the given datetime.")
+
+    # Serialize pydantic objects in defeanseJury to generic dicts for JSON
+    dumped_data = defense.model_dump()
+    if dumped_data.get('defeanseJury'):
+        # Just ensure they save correctly as dicts in the JSON field
+        pass 
+    
+    new_defense = Defense(**dumped_data)
+    db.add(new_defense)
+    await db.commit()
+    await db.refresh(new_defense)
+    return DefenseResponse.model_validate(new_defense)
+
+async def getDefenseService(db: AsyncSession, id: int, fullJoin: bool = False) -> DefenseResponse | DefenseFullJoin:
+    query = select(Defense).where(Defense.id == id)
+    if fullJoin:
+        query = query.options(selectinload(Defense.management))
+        
+    result = await db.execute(query)
+    defense = result.scalar_one_or_none()
+    if not defense:
+        raise NotFoundException("Defense")
+        
+    if fullJoin:
+        return DefenseFullJoin.model_validate(defense)
+    return DefenseResponse.model_validate(defense)
+
+async def updateDefenseService(db: AsyncSession, id: int, body: DefenseUpdate) -> DefenseResponse:
+    result = await db.execute(select(Defense).where(Defense.id == id))
+    defense = result.scalar_one_or_none()
+    if not defense:
+        raise NotFoundException("Defense")
+        
+    for key, value in body.model_dump(exclude_unset=True).items():
+        setattr(defense, key, value)
+
+    await db.commit()
+    await db.refresh(defense)
+    
+    return DefenseResponse.model_validate(defense)
+
+async def deleteDefenseService(db: AsyncSession, id: int):
+    result = await db.execute(select(Defense).where(Defense.id == id))
+    defense = result.scalar_one_or_none()
+    if not defense:
+        raise NotFoundException("Defense")
+    await db.delete(defense)
+    await db.commit()
+
+async def getAllDefensesService(
+    db: AsyncSession, 
+    fullJoin: bool = False,
+    page: int = 1, 
+    limit: int = 10
+) -> PaginationResult[DefenseResponse | DefenseFullJoin]:
+    query = select(Defense)
+    if fullJoin:
+        query = query.options(selectinload(Defense.management))
+        
+    items, total = await paginate(db, query, page, limit)
+
+    return PaginationResult(
+        page=page,
+        page_size=limit,
+        total=total,
+        total_pages=total // limit + (1 if total % limit > 0 else 0),
+        items=items
+    )

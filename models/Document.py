@@ -19,14 +19,19 @@ class DocumentEx(str , Enum):
    
 
 class DocumentType(str , Enum):
-    pass
+    ADVANCE = "advance"
+    FINAL_REPORT = "final_report"
+    LIVRABLE = "livrable"
+    DEFENSE_SLIDE = "defense_slide"
+    
+    
 
 class Document(Base):
     __tablename__ = "documents"
     id: Mapped[int] = mapped_column(primary_key=True , index=True , autoincrement=True)
     title: Mapped[str] = mapped_column(String(255))
     content: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    docType: Mapped[DocumentType] = mapped_column(String(20))
+    docType: Mapped[DocumentType] = mapped_column(String(30))
     url: Mapped[str] = mapped_column(String(255))
 
     senderId: Mapped[int] = mapped_column(Integer, ForeignKey("users.id") , nullable=False)

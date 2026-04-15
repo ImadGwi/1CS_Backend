@@ -14,7 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from core.config import settings
 from db.database import get_db
-from models.Users import User , UserRole
+from models.Users import User , UserRole, Student, Teacher, Admin, SuperAdmin, Company
+from cache.User import UserCache
 
 from error.exceptions import UnauthorizedException  , NotFoundException , InvalidCredentialsException
 
@@ -90,10 +91,17 @@ def generate_random_password(length: int = 12) -> str:
 
     return ''.join(password)
 
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+security = HTTPBearer()
 
 async def get_current_user(
-    token:Annotated[str, Depends(oauth2_schema)],
-    db: Annotated[AsyncSession, Depends(get_db)] ) -> User :
+    # token:Annotated[str, Depends(oauth2_schema)],
+    db: Annotated[AsyncSession, Depends(get_db)] ,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+
+    ) -> User :
+    token = credentials.credentials
+    # print(token)
     
     user_id = verify_access_token(token)
 
@@ -108,14 +116,21 @@ async def get_current_user(
             detail="Invalid authentication credentials",
         )
     
+    # 1) Try cache
+    cached_user = await UserCache.get_user(user_id)
+    if cached_user:
+        return cached_user
+
+
+    # 2. If not in cache, query database
     query = select(User).where(User.id == user_id_int)
     result = await db.execute(query)
     user = result.scalar_one_or_none()
 
     if user is None:
-        raise NotFoundException(
-            resource="User",
-        )
+        raise NotFoundException(resource="User")
+    
+    await UserCache.set_user(user)
     return user
 
 # CurrentUser = Annotated[User, Depends(get_current_user)]

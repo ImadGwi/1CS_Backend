@@ -62,10 +62,9 @@ app.add_exception_handler(Exception, general_exception_handler)
 
 
 
-
-app.include_router(routers.management.router ,prefix=settings.API_PREFIX) 
-app.include_router(routers.specialty_router ,prefix=settings.API_PREFIX) 
-app.include_router(routers.message_router ,prefix=settings.API_PREFIX)
+app.include_router(routers.room.router ,prefix=settings.API_PREFIX)
+app.include_router(routers.defense.router ,prefix=settings.API_PREFIX)
+app.include_router(routers.advance.router ,prefix=settings.API_PREFIX) 
 app.include_router(routers.auth.router ,prefix=settings.API_PREFIX) 
 app.include_router(routers.admin.router ,prefix=settings.API_PREFIX) 
 app.include_router(routers.hope_topic ,prefix=settings.API_PREFIX) 
@@ -76,8 +75,11 @@ app.include_router(routers.topic_router , prefix=settings.API_PREFIX)
 
 app.include_router(routers.document.router ,prefix=settings.API_PREFIX) 
 app.include_router(routers.uploadFile.router ,prefix=settings.API_PREFIX) 
+app.include_router(routers.message_router ,prefix=settings.API_PREFIX)
 app.include_router(routers.otp_router ,prefix=settings.API_PREFIX) 
 
+app.include_router(routers.specialty_router ,prefix=settings.API_PREFIX) 
+app.include_router(routers.management.router ,prefix=settings.API_PREFIX) 
 
 app.include_router(session_router ,prefix=settings.API_PREFIX) 
 app.include_router(year_router ,prefix=settings.API_PREFIX )

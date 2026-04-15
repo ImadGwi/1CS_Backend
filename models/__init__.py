@@ -14,3 +14,6 @@ from .Notifications import Notification , NotificationType
 from .Message import Message , MessageType
 from .MessageRead import MessageRead
 from .specialty import Specialty , SpecialtyCode
+from .Advance import Advance
+from .Defense import Defense , JuryType
+from .Room import Room

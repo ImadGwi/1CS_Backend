@@ -85,8 +85,8 @@ async def group_chat_websocket(
         await websocket.close(code=4003)
         return
 
-    manager.rooms[groupId].append(websocket)
-
+    if websocket not in manager.rooms[groupId]:
+        manager.rooms[groupId].append(websocket)
     try:
         while True:
             data = await websocket.receive_json()
@@ -110,3 +110,6 @@ async def group_chat_websocket(
 
     except WebSocketDisconnect:
         manager.disconnect(groupId, websocket)
+
+    # finally:
+    #     manager.disconnect(groupId, websocket)

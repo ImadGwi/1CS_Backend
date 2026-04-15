@@ -1,14 +1,14 @@
 from pydantic import BaseModel , ConfigDict , EmailStr ,Field
 from typing import Optional
 from models.Users import UserRole
-from datetime import datetime
+from datetime import datetime , date
 
 class UserPublic(BaseModel):
     id: int
     fullName: str
     email: EmailStr
     role: UserRole
-    birthDate: datetime
+    birthDate: date
     isActive: bool
     createdBy: Optional[int] = None
 

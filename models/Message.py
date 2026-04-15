@@ -5,6 +5,25 @@ from datetime import datetime
 from typing import List, TYPE_CHECKING
 from enum import Enum
 
+# --- ENCRYPTION TEST BLOCK START ---
+from sqlalchemy import TypeDecorator
+from cryptography.fernet import Fernet
+from core.config import settings
+
+fernet = Fernet(settings.MSG_ENCRYPT_KEY.get_secret_value())
+
+class EncryptedText(TypeDecorator):
+    impl = String(1000)
+
+    def process_bind_param(self, value, dialect):
+        if value is None: return value
+        return fernet.encrypt(value.encode()).decode()
+
+    def process_result_value(self, value, dialect):
+        if value is None: return value
+        return fernet.decrypt(value.encode()).decode()
+# --- ENCRYPTION TEST BLOCK END ---
+
 if TYPE_CHECKING:
     from models.Users import User
     from models.Group import Group
@@ -28,7 +47,8 @@ class Message(Base):
     messageType: Mapped[MessageType] = mapped_column(String(10), default=MessageType.TEXT)
 
     # text content — only for TEXT type
-    content: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    # content: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    content: Mapped[str | None] = mapped_column(EncryptedText, nullable=True) # ENCRYPTED LINE
 
     # Cloudinary URL — for IMAGE or PDF type
     fileUrl: Mapped[str | None] = mapped_column(String(500), nullable=True)
