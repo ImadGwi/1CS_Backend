@@ -6,13 +6,10 @@ from typing import List, TYPE_CHECKING
 from enum import Enum
 
 # --- ENCRYPTION TEST BLOCK START ---
-# To remove: delete this block and uncomment the original `content` line below.
 from sqlalchemy import TypeDecorator
 from cryptography.fernet import Fernet
 from core.config import settings
 
-# A randomly generated test key. DO NOT USE IN PRODUCTION.
-TEST_ENCRYPTION_KEY = Fernet.generate_key() 
 fernet = Fernet(settings.MSG_ENCRYPT_KEY.get_secret_value())
 
 class EncryptedText(TypeDecorator):

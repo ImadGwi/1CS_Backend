@@ -21,7 +21,7 @@ class Specialty(Base):
     __tablename__ = "specialties"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
-    code: Mapped[SpecialtyCode] = mapped_column(String(10), nullable=False)
+    code: Mapped[str] = mapped_column(String(10), nullable=False)
     description: Mapped[str] = mapped_column(String(255), nullable=False)
     
     yearId: Mapped[int] = mapped_column(Integer,ForeignKey("years.id"), nullable=False)

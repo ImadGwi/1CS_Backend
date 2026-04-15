@@ -11,3 +11,6 @@ from .notification import router as notification_router
 from .message import router as message_router
 from .specialty import router as specialty_router
 from .management import router as management_router
+from .advance import router as advance_router
+from .room import router as room_router
+from .defense import router as defense_router

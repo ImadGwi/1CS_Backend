@@ -26,11 +26,18 @@ async def getSpecialtyByIdService(specialtyId: int, db: AsyncSession):
     specialty = result.scalar_one_or_none()
     if not specialty:
         raise NotFoundException(resource="Specialty")
+    count = await db.execute(select(func.count(Student.id)).where(Student.specialtyId == specialtyId))
+    count = count.scalar_one_or_none()
+    specialty.count = count
     return specialty
 
 async def getAllSpecialtiesService(page: int, page_size: int, db: AsyncSession):
     query = select(Specialty)
     items, total = await paginate(db, query, page, page_size)
+    for item in items:
+        count = await db.execute(select(func.count(Student.id)).where(Student.specialtyId == item.id))
+        count = count.scalar_one_or_none()
+        item.count = count
     return PaginationResult(
         page=page,
         page_size=page_size,
@@ -43,6 +50,10 @@ async def getSpecialtiesByYearService(yearId: int, page: int, page_size: int, db
     # Also verify year exists, optional but good
     query = select(Specialty).where(Specialty.yearId == yearId)
     items, total = await paginate(db, query, page, page_size)
+    for item in items:
+        count = await db.execute(select(func.count(Student.id)).where(Student.specialtyId == item.id))
+        count = count.scalar_one_or_none()
+        item.count = count
     return PaginationResult(
         page=page,
         page_size=page_size,

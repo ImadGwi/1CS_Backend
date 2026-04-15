@@ -48,9 +48,10 @@ async def createTopicService(body: TopicCreate , current_user , db: AsyncSession
 
     db.add(new_topic)
     await db.commit()
-    new_topic = await db.execute(select(Topic).where(Topic.id == new_topic.id).options(selectinload(Topic.tags)))
-    new_topic = new_topic.scalar_one_or_none()
-    return TopicResponse.model_validate(new_topic)
+    new_topic_ret = await db.execute(select(Topic).where(Topic.id == new_topic.id).options(selectinload(Topic.tags), selectinload(Topic.owner)))
+    new_topic_ret = new_topic_ret.scalar_one_or_none()
+    return TopicResponse.model_validate(new_topic_ret)
+    # return new_topic_ret
 
 
 async def getTopicByIdService(
@@ -190,6 +191,9 @@ async def updateTopicService(
     db
     ):
 
+    if not await is_current_session(SessionTypes.TOPIC_SUBMISSION,db):
+        raise BadRequestException(detail="Topic submission session is not active")
+
     topic = await db.execute(select(Topic).where(Topic.id == body.id))
     topic = topic.scalar_one_or_none()    
     if not topic:
@@ -197,6 +201,16 @@ async def updateTopicService(
     
     if current_user.id != topic.createdBy:
         raise UnauthorizedException(detail="Only the owner of topic can update it ")
+    if topic.status == TopicStatus.APPROVED :
+        raise BadRequestException(detail="Approved Topic can't be updated")
+
+#TODO : chack this condition 
+    if topic.reservedGroup :
+        topic.status = TopicStatus.CLOSED
+    else:
+        topic.status = TopicStatus.PENDING
+
+    
 
     update_data = body.model_dump(exclude_unset=True)
 

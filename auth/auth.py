@@ -91,10 +91,17 @@ def generate_random_password(length: int = 12) -> str:
 
     return ''.join(password)
 
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+security = HTTPBearer()
 
 async def get_current_user(
-    token:Annotated[str, Depends(oauth2_schema)],
-    db: Annotated[AsyncSession, Depends(get_db)] ) -> User :
+    # token:Annotated[str, Depends(oauth2_schema)],
+    db: Annotated[AsyncSession, Depends(get_db)] ,
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+
+    ) -> User :
+    token = credentials.credentials
+    # print(token)
     
     user_id = verify_access_token(token)
 
