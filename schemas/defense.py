@@ -3,6 +3,7 @@ from typing import Optional, List
 from datetime import datetime
 from models.Defense import JuryType
 from schemas.management import ManagementResponse
+from schemas.room import RoomResponse
 
 class JuryItem(BaseModel):
     type: JuryType
@@ -12,7 +13,8 @@ class DefenseBase(BaseModel):
     managementId: int
     defeanseHead: Optional[int] = Field(default=None)
     defeanseJury: Optional[List[JuryItem]] = Field(default=None)
-    finalGrade: Optional[float] = Field(default=None)
+    masterGrade: Optional[float] = Field(default=None)
+    engineerGrade: Optional[float] = Field(default=None)
     startDefenseDate: Optional[datetime] = Field(default=None)
     endDefenseDate: Optional[datetime] = Field(default=None)
     defenseLocation: Optional[int] = Field(default=None)
@@ -25,7 +27,8 @@ class DefenseCreate(DefenseBase):
 class DefenseUpdate(BaseModel):
     defeanseHead: Optional[int] = Field(default=None)
     defeanseJury: Optional[List[JuryItem]] = Field(default=None)
-    finalGrade: Optional[float] = Field(default=None)
+    masterGrade: Optional[float] = Field(default=None)
+    engineerGrade: Optional[float] = Field(default=None)
     startDefenseDate: Optional[datetime] = Field(default=None)
     endDefenseDate: Optional[datetime] = Field(default=None)
     defenseLocation: Optional[int] = Field(default=None)
@@ -41,4 +44,5 @@ class DefenseResponse(DefenseBase):
 
 class DefenseFullJoin(DefenseResponse):
     management: Optional[ManagementResponse] = None
+    room: Optional[RoomResponse] = None
     

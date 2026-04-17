@@ -1,123 +1,187 @@
-[
-  {
-    "id": 1,
-    "createdAt": "2026-03-26T01:00:08",
-    "title": "amine grp",
-    "leaderId": 3,
-    "updatedAt": "2026-03-26T01:00:08",
-    "students": [
-      {
-        "id": 3,
-        "email": "amine.benali@school.dz",
-        "birthDate": "2001-04-12",
-        "role": "student",
-        "lastSeen": "2026-03-25T23:54:24",
-        "updatedAt": "2026-03-25T23:54:24",
-        "promo": 2026,
-        "groupId": 1,
-        "fullName": "Amine Benali",
-        "password": "$argon2id$v=19$m=65536,t=3,p=4$wiyygKvk4ROhSp8CjfhtoQ$bQY7H/a3PIRTB5tsw5vYk1enXLnhvZvIFBBC5Z82zaE",
-        "isActive": true,
-        "createdBy": 2,
-        "createdAt": "2026-03-25T23:54:24",
-        "studentId": "S001",
-        "avgNote": 15.2
-      }
+{
+    "registered": [
+        {
+            //grp2 leader
+            "fullName": "Amine Benali",
+            "email": "amine.benali@example.com",
+            "role": "student",
+            "password": "LwY84cByn1Rk"
+        },
+        {
+            "fullName": "Sarah Mansouri",
+            "email": "sarah.mansouri@example.com",
+            "role": "student",
+            "password": "Tp9Sju3w7*FI"
+        },
+        {
+            "fullName": "Yacine Ferhat",
+            "email": "yacine.ferhat@example.com",
+            "role": "student",
+            "password": "7oMMKLBp7cQG"
+        },
+        {
+            "fullName": "Ines Bouzid",
+            "email": "ines.bouzid@example.com",
+            "role": "student",
+            "password": "GKhqR2xCqW3o"
+        },
+        {
+            "fullName": "Rayane Kaci",
+            "email": "rayane.kaci@example.com",
+            "role": "student",
+            "password": "XTf^wyg27Oea"
+        },
+        {
+            "fullName": "Lina Zerrouki",
+            "email": "lina.zerrouki@example.com",
+            "role": "student",
+            "password": "rvN7s^ryCLj/"
+        },
+        {
+            "fullName": "Mehdi Belhadj",
+            "email": "mehdi.belhadj@example.com",
+            "role": "student",
+            "password": "QIdZxUn64P6i"
+        },
+        {
+            "fullName": "Aya Guendouz",
+            "email": "aya.guendouz@example.com",
+            "role": "student",
+            "password": "D4xzkSN14j2f"
+        },
+        {
+            "fullName": "Karim Ouali",
+            "email": "karim2.ouali@example.com",
+            "role": "student",
+            "password": "ukpzi6T0Hj83"
+        },
+        {
+            "fullName": "Nour Belabbes",
+            "email": "nour.belabbes@example.com",
+            "role": "student",
+            "password": "Cv9jL4z8517Q"
+        },
+        {
+            "fullName": "Walid Rezag",
+            "email": "walid.rezag@example.com",
+            "role": "student",
+            "password": "m42aw8SFOGEr"
+        },
+        {
+            "fullName": "Asma Belkhir",
+            "email": "asma.belkhir@example.com",
+            "role": "student",
+            "password": "d6UF0R1Lnf@G"
+        },
+        {
+            "fullName": "Omar Bensaci",
+            "email": "omar.bensaci@example.com",
+            "role": "student",
+            "password": "RXMWJwWbkzp>"
+        },
+        {
+            "fullName": "Zakaria Bouchama",
+            "email": "zakaria.bouchama@example.com",
+            "role": "student",
+            "password": "Yd1OFbz3g6q7"
+        },
+        {
+            "fullName": "Kenza Mahfoudi",
+            "email": "kenza.mahfoudi@example.com",
+            "role": "student",
+            "password": "18h68hReiTV3"
+        },
+        {
+            "fullName": "Fares Saidi",
+            "email": "fares.saidi@example.com",
+            "role": "student",
+            "password": "nviJIHChqO0B"
+        },
+         {
+            "fullName": "Bilal Haddad",
+            "email": "bilal.haddad@example.com",
+            "role": "teacher",
+            "password": "8RCsg6:r2dJE"
+        },
+        {
+            "fullName": "Fatima Benabid",
+            "email": "fatima.benabid@example.com",
+            "role": "teacher",
+            "password": "wX09JvM25khm"
+        },
+        {
+            "fullName": "Adel Cheurfa",
+            "email": "adel.cheurfa@example.com",
+            "role": "teacher",
+            "password": "IG9l9}srIKxi"
+        },
+        {
+            "fullName": "Nadia Meziane",
+            "email": "nadia.meziane@example.com",
+            "role": "teacher",
+            "password": "tcpJ37T5BCWF"
+        },
+        {
+            "fullName": "Samir Touati",
+            "email": "samir.touati@example.com",
+            "role": "teacher",
+            "password": "3Qw12Na79WC1"
+        },
+        {
+            "fullName": "Imad Med",
+            "email": "imad.med@example.com",
+            "role": "teacher",
+            "password": "8X30U1Lb1aK`"
+        },
+        {
+            "fullName": "Youssef Ghazaoui",
+            "email": "youssef.ghazaoui@example.com",
+            "role": "teacher",
+            "password": "eIeBc2e6q'8V"
+        },
+        {
+            "fullName": "Selma Djebbar",
+            "email": "selma.djebbar@example.com",
+            "role": "teacher",
+            "password": "b7u93sYRh59z"
+        }
+    ],
+    "skipped": [],
+    "invalid_rows": [
+        {
+            "fullName": "Amira Chikh",
+            "email": "amira.chikh@example.com",
+            "role": "student1",
+            "errors": [
+                {
+                    "type": "enum",
+                    "loc": [
+                        "role"
+                    ],
+                    "msg": "Input should be 'super_admin', 'admin', 'teacher', 'student' or 'company'",
+                    "input": "student1",
+                    "ctx": {
+                        "expected": "'super_admin', 'admin', 'teacher', 'student' or 'company'"
+                    },
+                    "url": "https://errors.pydantic.dev/2.12/v/enum"
+                }
+            ]
+        },
+        {
+            "fullName": "Selma Djebbar",
+            "email": "selma.djebbar@example.com",
+            "role": "teacher",
+            "errors": [
+                {
+                    "type": "int_parsing",
+                    "loc": [
+                        "specialtyId"
+                    ],
+                    "msg": "Input should be a valid integer, unable to parse string as an integer",
+                    "input": "",
+                    "url": "https://errors.pydantic.dev/2.12/v/int_parsing"
+                }
+            ]
+        }
     ]
-  },
-  {
-    "id": 2,
-    "createdAt": "2026-03-26T01:06:24",
-    "title": "imad grp2",
-    "leaderId": 12,
-    "updatedAt": "2026-03-26T01:06:24",
-    "students": [
-      {
-        "id": 12,
-        "email": "nour.belabbes@school.dz",
-        "birthDate": "2001-02-09",
-        "role": "student",
-        "lastSeen": "2026-03-25T23:54:25",
-        "updatedAt": "2026-03-25T23:54:25",
-        "promo": 2026,
-        "groupId": 2,
-        "fullName": "Nour Belabbes",
-        "password": "$argon2id$v=19$m=65536,t=3,p=4$KL4HxXflJAnZL5andHXm7g$adCD4oD7E+kRJfE+SabLuctT9ebpwJ3QCJGS/xZwS2Y",
-        "isActive": true,
-        "createdBy": 2,
-        "createdAt": "2026-03-25T23:54:25",
-        "studentId": "S010",
-        "avgNote": 17
-      }
-    ]
-  },
-  {
-    "id": 3,
-    "createdAt": "2026-03-26T01:07:55",
-    "title": "imad grp2",
-    "leaderId": 11,
-    "updatedAt": "2026-03-26T01:07:55",
-    "students": [
-      {
-        "id": 8,
-        "email": "lina.zerrouki@school.dz",
-        "birthDate": "2000-03-11",
-        "role": "student",
-        "lastSeen": "2026-03-25T23:54:24",
-        "updatedAt": "2026-03-25T23:54:24",
-        "promo": 2026,
-        "groupId": 3,
-        "fullName": "Lina Zerrouki",
-        "password": "$argon2id$v=19$m=65536,t=3,p=4$/5cuBcfeFfE16Y31Ks4zAg$dtkNl63TWlRtxF5uj0NJ4X7FP3wcWPzuc+1mn0X7PwI",
-        "isActive": true,
-        "createdBy": 2,
-        "createdAt": "2026-03-25T23:54:24",
-        "studentId": "S006",
-        "avgNote": 15.9
-      },
-      {
-        "id": 11,
-        "email": "karim2.ouali@school.dz",
-        "birthDate": "2000-10-14",
-        "role": "student",
-        "lastSeen": "2026-03-25T23:54:25",
-        "updatedAt": "2026-03-25T23:54:25",
-        "promo": 2026,
-        "groupId": 3,
-        "fullName": "Karim Ouali",
-        "password": "$argon2id$v=19$m=65536,t=3,p=4$dawU56m2aJx0VdvbNWzWNw$16gsjpbgzDKtq7zgTnVxHtAl+zV4mRWDXpuPSnjTAag",
-        "isActive": true,
-        "createdBy": 2,
-        "createdAt": "2026-03-25T23:54:25",
-        "studentId": "S009",
-        "avgNote": 11.8
-      }
-    ]
-  },
-  {
-    "id": 4,
-    "createdAt": "2026-03-26T11:41:31",
-    "title": "sarah grp 4",
-    "leaderId": 4,
-    "updatedAt": "2026-03-26T11:41:31",
-    "students": [
-      {
-        "id": 4,
-        "email": "sarah.mansouri@school.dz",
-        "birthDate": "2000-09-23",
-        "role": "student",
-        "lastSeen": "2026-03-25T23:54:24",
-        "updatedAt": "2026-03-25T23:54:24",
-        "promo": 2026,
-        "groupId": 4,
-        "fullName": "Sarah Mansouri",
-        "password": "$argon2id$v=19$m=65536,t=3,p=4$/mbxEnBVn3hArzFCBkH0qw$BA4z8ena+LheZvXS85H5h8KdMlIDbB2DGK02LYmRSPY",
-        "isActive": true,
-        "createdBy": 2,
-        "createdAt": "2026-03-25T23:54:24",
-        "studentId": "S002",
-        "avgNote": 14.8
-      }
-    ]
-  }
-]
+}

@@ -27,7 +27,9 @@ class Defense(Base):
     defeanseJury : Mapped[list[Dict[str, Any]] | None] = mapped_column(MutableList.as_mutable(JSON) , nullable=True)
 
 
-    finalGrade: Mapped[float | None] = mapped_column(Float, nullable=True)
+    masterGrade: Mapped[float | None] = mapped_column(Float, nullable=True)
+    engineerGrade: Mapped[float | None] = mapped_column(Float, nullable=True)
+    
     startDefenseDate: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     endDefenseDate: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     defenseLocation: Mapped[int | None] = mapped_column(Integer, ForeignKey("rooms.id"), nullable=True)
@@ -38,6 +40,7 @@ class Defense(Base):
 
     #relationships
     management: Mapped["Management"] = relationship("Management", foreign_keys=[managementId])
+    room: Mapped["Room"] = relationship("Room", foreign_keys=[defenseLocation])
     
     @validates("defeanseJury")
     def validate_defeanseJury(self, key, value):

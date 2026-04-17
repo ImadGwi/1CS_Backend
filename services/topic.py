@@ -22,6 +22,9 @@ from utils.update_model import update_model
 import utils.list_op as list_op
 from utils.session import is_current_session
 from services import  group 
+from services import notification
+from schemas.notifications import NotificationCreate
+from models.Notifications import NotificationType
 
 async def createTopicService(body: TopicCreate , current_user , db: AsyncSession):
     if not await is_current_session(SessionTypes.TOPIC_SUBMISSION,db):
@@ -339,6 +342,8 @@ async def attachTopicService(
             raise NotFoundException(resource="Teacher")
         
         body.otherManagers = [managerId for managerId in body.otherManagers if managerId != body.managerId]
+    else:
+        body.otherManagers = []
     
     body.otherManagers = list(set(body.otherManagers))
     
@@ -347,6 +352,16 @@ async def attachTopicService(
         topicId=body.topicId,
         managerId=topic.manager,
         otherManagers=body.otherManagers
+    )
+
+    await notification.createNotificationNoCommitService(
+        db=db,
+        notification=NotificationCreate(
+            userId=group.leaderId,
+            title="Topic Assigned",
+            message=f"Topic '{topic.title}' has been assigned to your group: '{group.title}'",
+            type=NotificationType.TOPIC_ATTACHEMENT
+        )
     )
     
     db.add(management)

@@ -50,13 +50,16 @@ async def createUserNoCommitService(current_user , register: Register , db: Asyn
     if register.role == UserRole.STUDENT:
         new_user = Student(
             fullName=register.fullName,
-            email=register.email,
             password=hash_password(register.password),
-            role=register.role,
+            email=register.email,
             birthDate=register.birthDate,
+            isActive=True,
+            role=register.role,
             createdBy=current_user.id,
+            studentId=register.studentId,
+            promo=register.promo,
             avgNote=register.avgNote,
-            studentId=register.studentId
+            specialtyId=register.specialtyId
         )
     elif register.role == UserRole.TEACHER:
         new_user = Teacher(
@@ -136,6 +139,7 @@ async def registerCsvService(
         row["password"] = generate_random_password()
 
         try:
+            # print(row)
             register_data = Register(**row)
         except ValidationError as e:
             invalid_rows.append({
