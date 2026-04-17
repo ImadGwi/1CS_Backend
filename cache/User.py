@@ -134,4 +134,6 @@ class UserCache:
 
     @classmethod
     async def delete_user(cls, user_id: int):
-        await redis_client.delete(cls.key(user_id))
+        key = cls.key(user_id)
+        print("DELETE CACHE:", key)
+        await redis_client.delete(key)

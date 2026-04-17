@@ -13,6 +13,15 @@ async def createNotificationService(db: AsyncSession, notification: Notification
     
     new_notification = Notification(**notification.model_dump())
     db.add(new_notification)
+    # await db.commit()
+    await db.flush()
+    return NotificationResponse.model_validate(new_notification)
+
+async def createNotificationNoCommitService(db: AsyncSession, notification: NotificationCreate):
+    
+    
+    new_notification = Notification(**notification.model_dump())
+    db.add(new_notification)
     await db.commit()
     # await db.flush()
     return NotificationResponse.model_validate(new_notification)

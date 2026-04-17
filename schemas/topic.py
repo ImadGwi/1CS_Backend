@@ -58,6 +58,7 @@ class TopicResponse(TopicBase):
     manager : Optional[int] = Field(default=None)
     owner: Optional[UserPublic] = Field(default=None)
     status : Optional[TopicStatus] = Field(default=TopicStatus.PENDING)
+    reason : Optional[str] = Field(default=None)
     tags: Optional[List[TopicTagResponse]] = Field(default_factory=list)
 
 

@@ -9,6 +9,7 @@ from typing import Annotated , List
 from services import auth
 from error.exceptions import BadRequestException
 from models.Users import UserRole , User
+from cache.User import UserCache
 
 router = APIRouter(
     prefix="/auth",
@@ -112,9 +113,11 @@ async def refresh_token(
     )
 async def logout(
     response: Response,
+    current_user: CurrentUser,
     db: AsyncSession = Depends(get_db),
     ):
     response.delete_cookie("refresh")
+    await UserCache.delete_user(current_user.id)
     return {"message": "Logged out successfully"}
     
 
