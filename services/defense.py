@@ -3,8 +3,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from typing import Optional
 
-from schemas.defense import DefenseCreate, DefenseUpdate, DefenseResponse, DefenseFullJoin
-from models.Defense import Defense
+from schemas.defense import DefenseCreate, DefenseUpdate, DefenseResponse, DefenseFullJoin , DefenseDecision
+from models.Defense import Defense , DefenseStatus
 from models.Users import Teacher
 from error.exceptions import NotFoundException, BadRequestException
 from utils.paginate import paginate
@@ -85,6 +85,45 @@ async def updateDefenseService(db: AsyncSession, id: int, body: DefenseUpdate) -
     await db.refresh(defense)
     
     return DefenseResponse.model_validate(defense)
+
+async def demandDefenseService(db: AsyncSession, id: int, teacherId: int) -> DefenseResponse:
+    result = await db.execute(select(Defense).where(Defense.id == id))
+    defense = result.scalar_one_or_none()
+    if not defense:
+        raise NotFoundException("Defense")
+
+    result = await db.execute(select(Teacher).where(Teacher.id == teacherId))
+    teacher = result.scalar_one_or_none()
+    if not teacher:
+        raise NotFoundException("Teacher")
+
+    if teacher.id != defense.defeanseHead:
+        raise BadRequestException("Teacher is not the defense head")
+    
+    defense.status = DefenseStatus.PENDING
+    await db.commit()
+    await db.refresh(defense)
+    return DefenseResponse.model_validate(defense)
+
+async def decisionDefenseService(db: AsyncSession, id: int, teacherId: int , body: DefenseDecision) -> DefenseResponse:
+    result = await db.execute(select(Defense).where(Defense.id == id))
+    defense = result.scalar_one_or_none()
+    if not defense:
+        raise NotFoundException("Defense")
+
+    result = await db.execute(select(Teacher).where(Teacher.id == teacherId))
+    teacher = result.scalar_one_or_none()
+    if not teacher:
+        raise NotFoundException("Teacher")
+
+    
+    
+    defense.status = body.status
+
+    await db.commit()
+    await db.refresh(defense)
+    return DefenseResponse.model_validate(defense)
+
 
 async def deleteDefenseService(db: AsyncSession, id: int):
     result = await db.execute(select(Defense).where(Defense.id == id))

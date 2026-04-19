@@ -1,6 +1,6 @@
 from db.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship 
-from sqlalchemy import String, Integer, DateTime , Float , ForeignKey , JSON
+from sqlalchemy import String, Integer, DateTime , Float , ForeignKey , JSON , Enum as SAEnum
 from sqlalchemy.ext.mutable import MutableList
 
 from datetime import datetime , date
@@ -18,10 +18,16 @@ class JuryType(str, Enum):
     EXAMINER = "examiner"
     OTHER = "other"
 
+class DefenseStatus(str, Enum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
 class Defense(Base):
     __tablename__ = "defenses"
     id: Mapped[int] = mapped_column(primary_key=True , index=True , autoincrement=True)
     managementId: Mapped[int] = mapped_column(Integer, ForeignKey("managements.id"))
+    status : Mapped[DefenseStatus] = mapped_column(SAEnum(DefenseStatus), nullable=True)
 
     defeanseHead : Mapped[int | None] = mapped_column(Integer , ForeignKey("teachers.id") , nullable=True)
     defeanseJury : Mapped[list[Dict[str, Any]] | None] = mapped_column(MutableList.as_mutable(JSON) , nullable=True)
