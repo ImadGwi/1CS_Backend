@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional, List
 from datetime import datetime
-from models.Defense import JuryType
+from models.Defense import JuryType, DefenseStatus
 from schemas.management import ManagementResponse
 from schemas.room import RoomResponse
 
@@ -46,3 +46,7 @@ class DefenseFullJoin(DefenseResponse):
     management: Optional[ManagementResponse] = None
     room: Optional[RoomResponse] = None
     
+class DefenseDecision(BaseModel):
+    status: DefenseStatus
+
+    model_config = ConfigDict(from_attributes=True)

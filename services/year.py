@@ -6,6 +6,7 @@ from schemas.year import YearCreate,YearResponse,YearModify
 from models.Users import  Admin , UserRole
 from models.Year import Year
 from datetime import   date
+from models.Session import Session
 
 async def openUnivYear(
         data : YearCreate,
@@ -107,7 +108,7 @@ async def closeYear(
     
     year.endDate = date.today()
 
-    sessions = await db.execute(select(Session).where(Session.yearId == id))
+    sessions = await db.execute(select(Session).where(Session.year_id == id))
     sessions = sessions.scalars().all()
 
     for session in sessions:

@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.auth import RoleChecker
 from typing import Annotated
 
-from schemas.defense import DefenseCreate, DefenseUpdate, DefenseResponse, DefenseFullJoin
+from schemas.defense import DefenseCreate, DefenseUpdate, DefenseResponse, DefenseFullJoin , DefenseDecision
 from models.Users import UserRole, User
 from services import defense as defense_service
 from models.Paginate import PaginationResult
@@ -15,6 +15,7 @@ router = APIRouter(
 )
 
 allow_manage = RoleChecker([UserRole.ADMIN])
+allow_demand = RoleChecker([UserRole.TEACHER])
 allow_read = RoleChecker([UserRole.TEACHER, UserRole.STUDENT, UserRole.ADMIN])
 
 @router.post("",
@@ -74,6 +75,23 @@ async def update_defense(
     db: AsyncSession = Depends(get_db)
 ):
     return await defense_service.updateDefenseService(db, id, body)
+
+@router.put("/{id}/demand", response_model=DefenseResponse)
+async def demand_defense(
+    id: int,
+    current_user: User = Depends(allow_demand),
+    db: AsyncSession = Depends(get_db)
+):
+    return await defense_service.demandDefenseService(db, id , current_user.id)
+
+@router.put("/{id}/decision", response_model=DefenseResponse)
+async def decision_defense(
+    id: int,
+    body: DefenseDecision,
+    current_user: User = Depends(allow_manage),
+    db: AsyncSession = Depends(get_db)
+):
+    return await defense_service.decisionDefenseService(db, id , current_user.id)
 
 
 @router.delete("/{id}",
