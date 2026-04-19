@@ -93,3 +93,28 @@ async def modifyYear(
     return year_data 
     
 
+async def closeYear(
+        id : int,
+        db : AsyncSession
+) -> YearResponse: 
+    
+    year = await db.execute(select(Year).where(Year.id == id))
+
+    year = year.scalar_one_or_none()
+
+    if not year :
+        raise NotFoundException(resource="year" , identifier=id)
+    
+    year.endDate = date.today()
+
+    sessions = await db.execute(select(Session).where(Session.yearId == id))
+    sessions = sessions.scalars().all()
+
+    for session in sessions:
+        #delete all session
+        await db.execute(delete(Session).where(Session.id == session.id))
+    
+    await db.commit()
+    await db.refresh(year)
+    
+    
