@@ -7,7 +7,7 @@ from models.Year import Year
 from auth.auth import CurrentUser , RoleChecker ,UserRole
 
 from schemas.year import YearCreate,YearModify,YearResponse
-from services.year import allYears,removeYear,modifyYear,myUnivYear,openUnivYear
+from services.year import allYears,removeYear,modifyYear,myUnivYear,openUnivYear , closeYear
 
 router = APIRouter(
     tags=["year"],
@@ -72,3 +72,16 @@ async def delete_year(
     db : AsyncSession = Depends(get_db)
 ): 
     return await removeYear(id= year.id , db=db)
+
+
+
+@router.delete("/{id}/close-year" , 
+    status_code=status.HTTP_200_OK ,
+    description="close year" )
+
+async def close_year(
+    id : int,
+    current_user = Depends(allow_admin),
+    db : AsyncSession = Depends(get_db)
+): 
+    return await closeYear(id= id , db=db)
