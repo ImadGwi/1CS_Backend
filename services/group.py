@@ -1,15 +1,16 @@
 from typing import Annotated
 
-from error.exceptions import BadRequestException
-from error.exceptions import UnauthorizedException , BadRequestException
+from error.exceptions import BadRequestException , NotFoundException
+from error.exceptions import UnauthorizedException , BadRequestException 
 
-from sqlalchemy import select 
+from sqlalchemy import select , delete
 from sqlalchemy.orm import selectinload
 from db.database import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.Users import User , Student , UserRole
 from models.Group import Group
+from models.JoinReq import JoinReq , JoinReqStatus , JoinReqType
 from models.Session import SessionTypes
 
 from schemas.group import GroupCreate , GroupResponse
@@ -17,6 +18,9 @@ from schemas.group import GroupCreate , GroupResponse
 from auth.auth import CurrentUser
 
 from utils.session import is_current_session
+from models.Notifications import Notification , NotificationType
+from schemas.notifications import NotificationResponse , NotificationCreate
+from services.notification import createNotificationService
 
 async def createGroupService(
     group:GroupCreate,
@@ -103,13 +107,21 @@ async def leaveGroupService(current_user , db: AsyncSession):
     group = group.scalar_one_or_none()
 
 
-    if group.leaderId == current_user.id:
+    if int(group.leaderId) == int(current_user.id):
         if len(group.students) > 1:
             raise BadRequestException(
                 "You can't leave the group because you are the leader, "
                 "you must transfer the leadership to another student first"
                 )
         else:
+            # await db.delete(group)
+            #delte req join
+            await db.execute(
+                delete(JoinReq).where(JoinReq.groupId == group.id)
+            )
+            await db.execute(
+                delete(JoinReq).where(JoinReq.studentId == student.id)
+            )
             await db.delete(group)
             await db.commit()
             return {"message": "Group deleted successfully"}
@@ -139,15 +151,15 @@ async def kickOffService(current_user , studentId: int, db: AsyncSession):
     if not group:
         raise NotFoundException("Group")
 
-    if group.leaderId != leader.id:
+    if int(group.leaderId) != int(leader.id):
         raise UnauthorizedException("You are not the leader of this group")
     
-    if current_user.id == studentId:
+    if int(current_user.id) == int(studentId):
         raise BadRequestException("You can't kick yourself off")
 
     student = await db.execute(
         select(Student).where(Student.id == studentId)
-    )
+    ) 
     student = student.scalar_one_or_none()
 
     if not student:
@@ -158,15 +170,33 @@ async def kickOffService(current_user , studentId: int, db: AsyncSession):
 
     #TODO: Notify student that he is kicked-off (notification sys)
 
+    await createNotificationService(db=db , 
+    notification=NotificationCreate(
+        userId= studentId,
+        title= "Kicked off from a group",
+        message=f"You have been kicked off from a group by {leader.fullName} " ,
+        type= NotificationType.KICK_OFF
+
+    ))
+
+
+
     student.groupId = None
     db.add(student)
-    # await db.commit()
+    await db.commit()
     return {"message": "Student kicked off successfully"}
 
 
 async def getGroupService(current_user , db: AsyncSession):
+
+    user = await db.execute(select(User).where(User.id == current_user.id))
+    user = user.scalar_one_or_none()
+    if not user:
+        raise NotFoundException("User")
     result = await db.execute(
-        select(Group).where(Group.id == current_user.groupId)
+        select(Group)
+        .options(selectinload(Group.students))
+        .where(Group.id == user.groupId)
     )
     group = result.scalar_one_or_none()
     if not group:
@@ -203,3 +233,43 @@ async def getAllGroupService(
     groups = await db.execute(select(Group).options(selectinload(Group.students)))
     groups = groups.scalars().all()
     return [GroupResponse.model_validate(group) for group in groups]
+
+
+async def getAllIncompleteGroupsService(current_user, db: AsyncSession):
+    if not await is_current_session(SessionTypes.TEAM_FORMATION , db) :
+        raise BadRequestException("Team formation session is not active")
+
+    student = await db.execute(
+        select(Student).where(Student.id == current_user.id)
+    )
+    student = student.scalar_one_or_none()
+
+    if student and student.groupId is not None:
+        raise BadRequestException("You already have a group")
+
+    # Fetch group IDs where current student already has a pending JOIN request
+    pending_reqs_result = await db.execute(
+        select(JoinReq.groupId).where(
+            JoinReq.studentId == current_user.id,
+            JoinReq.reqType == JoinReqType.JOIN,
+            JoinReq.status == JoinReqStatus.PENDING
+        )
+    )
+    excluded_group_ids = set(pending_reqs_result.scalars().all())
+
+    from services.year import myUnivYear
+    active_year = await myUnivYear(db)
+    max_students = active_year.maxGroupNumber if active_year else 4
+
+    result = await db.execute(
+        select(Group)
+        .options(selectinload(Group.students))
+    )
+    groups = result.scalars().all()
+
+    incomplete_groups = [
+        g for g in groups
+        if len(g.students) < max_students and g.id not in excluded_group_ids
+    ]
+
+    return [GroupResponse.model_validate(g) for g in incomplete_groups]

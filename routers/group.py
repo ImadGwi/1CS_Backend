@@ -48,3 +48,18 @@ async def delete_group_router(
     db: AsyncSession = Depends(get_db),
     ):
     return await group.deleteGroupService(current_user , groupId, db)
+
+
+@router.get("/me" ,status_code=status.HTTP_200_OK, description="Get current user's group and members")
+async def get_my_group_router(
+    current_user = Depends(allow_students),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await group.getGroupService(current_user, db)
+
+@router.get("/incomplete" ,status_code=status.HTTP_200_OK, description="Get all incomplete groups")
+async def get_incomplete_groups_router(
+    current_user = Depends(allow_students),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await group.getAllIncompleteGroupsService(current_user, db)
