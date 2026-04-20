@@ -2,6 +2,7 @@ from pydantic import BaseModel , ConfigDict
 from typing import Optional , List
 from models.JoinReq import JoinReqType , JoinReqStatus
 from datetime import datetime
+from schemas.user import StudentPublic
 
 
 class sendReq(BaseModel):
@@ -33,3 +34,8 @@ class JoinReqResponse(BaseModel):
     updatedAt: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class JoinReqStudentResponse(JoinReqResponse):
+    student: StudentPublic
+    

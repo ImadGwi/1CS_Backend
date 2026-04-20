@@ -15,7 +15,7 @@ from models.Management import Management
 from models.TopicTag import TopicTag
 from models.Session import SessionTypes
 from schemas.management import ManagementResponse , ManagementResponseFullJoin , ManagementCreate , ManagementResponseFullJoinWithUnassigned
-from schemas.topic import TopicTagAdd , TopicTagUpdate , TopicTagResponse
+from schemas.topic import TopicTagAdd , TopicTagUpdate , TopicTagResponse , GetTopicsByOwner
 from utils.paginate import paginate
 from error.exceptions import BadRequestException , UnauthorizedException
 from utils.update_model import update_model
@@ -591,4 +591,12 @@ async def topAvgAttachService(
     
     return group_avg
 # 
+
+
+async def getTopicsByOwnerService(current_user , db):
+    topics = await db.execute(select(Topic).where(Topic.createdBy == current_user.id)
+    .options(selectinload(Topic.tags)
+    , selectinload(Topic.owner)))
+    topics = topics.scalars().all()
+    return [TopicResponse.model_validate(topic) for topic in topics]
     

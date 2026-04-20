@@ -9,7 +9,7 @@ from models.Users import User , UserRole
 from models.Paginate import PaginationResult
 from auth.auth import RoleChecker
 
-from schemas.topic import TopicCreate , TopicUpdate , GetTopic , TopicResponse , DecisionTopic , TopicTagAdd , TopicTagUpdate , TopicTagResponse , GetTopicsByTags
+from schemas.topic import TopicCreate , TopicUpdate , GetTopic , TopicResponse , DecisionTopic , TopicTagAdd , TopicTagUpdate , TopicTagResponse , GetTopicsByTags , GetTopicsByOwner
 from schemas.management import ManagementCreate ,  ManagementResponse , ManagementResponseFullJoin , ManagementResponseFullJoinWithUnassigned, AssignOtherManagers
 from services import topic
 
@@ -38,6 +38,20 @@ async def create_topic_router(
     db: AsyncSession = Depends(get_db),
     ):
     return await topic.createTopicService(body , current_user , db)
+    
+@router.get("/me",
+    status_code=status.HTTP_200_OK,
+    response_model=List[GetTopicsByOwner],
+    description="""
+    Get all topics created by the current user
+    """
+    )
+async def get_owner_topics_router(
+    current_user = Depends(allow_create),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await topic.getTopicsByOwnerService(current_user , db)
+
 
 @router.get("/{topicId}",
     status_code=status.HTTP_200_OK,
