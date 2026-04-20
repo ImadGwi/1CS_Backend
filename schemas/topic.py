@@ -87,3 +87,22 @@ class GetTopicsByTags(BaseModel):
     labels : List[str]
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class GetTopicsByOwner(TopicBase):
+    id: int
+    createdBy: int
+    manager : Optional[int] = Field(default=None)
+
+    status : Optional[TopicStatus] = Field(default=TopicStatus.PENDING)
+    reservedGroup : Optional[int] = Field(default=None)
+
+    actualGroupNumber : Optional[int] = Field(default=0)
+    maxGroupNumber : Optional[int] = Field(default=1)
+    
+    decisionBy : Optional[int] = Field(default=None)
+    reason : Optional[str] = Field(default=None)
+    
+    tags: Optional[List[TopicTagResponse]] = Field(default_factory=list)
+
+    model_config = ConfigDict(from_attributes=True)
