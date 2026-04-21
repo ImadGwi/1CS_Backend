@@ -10,7 +10,9 @@ from models.Management import Management , ProgressStatus
 from models.Topic import Topic
 from models.Users import UserRole , User
 from schemas.management import  ManagementResponseFullJoin , ManagementResponse , UpdateProgress , UpdateStatus
-
+from services.notification import createNotificationService
+from schemas.notifications import NotificationCreate
+from models.Notifications import NotificationType
 async def getManagementService(id: int , db: AsyncSession ):
     
     management = await db.execute(select(Management).where(Management.id == id)\
@@ -80,3 +82,33 @@ async def updateStatusService(id: int , body: UpdateStatus , db: AsyncSession , 
     return ManagementResponse.model_validate(management)
     
     
+
+async def getAllManagementsService(db: AsyncSession):
+    managements = await db.execute(select(Management))
+    return [ManagementResponse.model_validate(management) for management in managements]
+
+
+
+async def deleteManagementService(id: int , db: AsyncSession ):
+    management = await db.execute(select(Management).where(Management.id == id))
+    management = management.scalar_one_or_none()
+    if not management:
+        raise NotFoundException("Management")
+    await db.delete(management)
+
+    notification = createNotificationService(
+        db = db,
+        notification=NotificationCreate(
+            userId=management.managerId,
+            title="Management Deleted",
+            message=f"Management {management.id} has been deleted by admin",
+            type=NotificationType.INFO,
+            
+        )
+    )
+
+        
+
+
+    await db.commit()
+    return 

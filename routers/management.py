@@ -14,6 +14,18 @@ router = APIRouter(prefix="/management" , tags=["management"])
 allow_read = RoleChecker([UserRole.ADMIN , UserRole.TEACHER , UserRole.STUDENT])
 allow_update = RoleChecker([UserRole.ADMIN , UserRole.TEACHER])
 
+
+@router.get("/all",
+    status_code=status.HTTP_200_OK,
+    response_model=List[ManagementResponse],
+    description="Get all managements"
+    )
+async def get_all_managements_router(
+    # current_user = Depends(allow_read),
+    db: AsyncSession = Depends(get_db),
+):
+    return await management.getAllManagementsService(db)
+
 @router.get("/{id}" ,
     response_model=ManagementResponseFullJoin ,
     description="Get all managements")
@@ -65,11 +77,7 @@ async def update_status_router(
 #     db.refresh(db_management)
 #     return db_management
 
-# @router.delete("/managements/{id}" , response_model=ManagementResponse)
-# def delete_management(id: int , db: Session = Depends(get_db)):
-#     db_management = db.query(Management).filter(Management.id == id).first()
-#     if not db_management:
-#         raise HTTPException(status_code=404 , detail="Management not found")
-#     db.delete(db_management)
-#     db.commit()
-#     return db_management
+@router.delete("/managements/{id}" , status_code=status.HTTP_204_NO_CONTENT)
+async def delete_management(id: int , db: AsyncSession = Depends(get_db)):
+   
+   await management.deleteManagementService(id , db)
