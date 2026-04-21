@@ -12,7 +12,7 @@ from models.Users import User , Student , UserRole
 from models.Group import Group
 from models.JoinReq import JoinReq , JoinReqStatus , JoinReqType
 from models.Session import SessionTypes
-
+from models.Management import Management
 from schemas.group import GroupCreate , GroupResponse
 
 from auth.auth import CurrentUser
@@ -273,3 +273,27 @@ async def getAllIncompleteGroupsService(current_user, db: AsyncSession):
     ]
 
     return [GroupResponse.model_validate(g) for g in incomplete_groups]
+
+
+async def getManagedGroupsService(current_user, db: AsyncSession):
+    result = await db.execute(
+        ids = select(Management.groupId).where(int(Management.teacherId) == int(current_user.id))
+    )
+    ids = result.scalars().all()
+    groups = await db.execute(
+        select(Group)
+        .options(selectinload(Group.students))
+        .where(Group.id.in_(ids))
+    )
+    groups = groups.scalars().all()
+    return [GroupResponse.model_validate(group) for group in groups]
+    
+
+async def getAllGroupsService(db: AsyncSession):
+    result = await db.execute(
+        select(Group)
+        .options(selectinload(Group.students))
+    )
+    groups = result.scalars().all()
+    return [GroupResponse.model_validate(group) for group in groups]
+    

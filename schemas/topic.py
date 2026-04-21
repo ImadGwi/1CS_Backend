@@ -16,6 +16,8 @@ class TopicBase(BaseModel):
     docUrl : Optional[str] = Field(default=None)
     reservedGroup : Optional[int] = Field(default=None)
     maxGroupNumber: Optional[int] = Field(default=1)
+    createdAt : Optional[datetime] = Field(default=None)
+    
 
     model_config = ConfigDict(from_attributes=True)
 

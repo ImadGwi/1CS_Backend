@@ -13,6 +13,7 @@ class NotificationType(str, Enum):
     KICK_OFF = "kick-off"
     TOPIC_ATTACHEMENT = "topic-attachement"
     DEFENSE_SLIDE = "defense-slide"
+    INFO = "info"
     
 
 

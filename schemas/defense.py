@@ -18,6 +18,8 @@ class DefenseBase(BaseModel):
     startDefenseDate: Optional[datetime] = Field(default=None)
     endDefenseDate: Optional[datetime] = Field(default=None)
     defenseLocation: Optional[int] = Field(default=None)
+    reason: Optional[str] = Field(default=None)
+    status: Optional[DefenseStatus] = Field(default=None)
 
     model_config = ConfigDict(from_attributes=True)
 

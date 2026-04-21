@@ -1,3 +1,4 @@
+from routers.hope import allow_admin
 from fastapi import APIRouter, Depends , status 
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,6 +15,8 @@ router = APIRouter(
     prefix="/group",
 )
 allow_students = RoleChecker([UserRole.STUDENT])
+allow_teachers = RoleChecker([UserRole.TEACHER])
+allow_admin = RoleChecker([UserRole.ADMIN])
 @router.post("" ,
              status_code=status.HTTP_201_CREATED, 
              description="Create a new group")
@@ -63,3 +66,17 @@ async def get_incomplete_groups_router(
     db: AsyncSession = Depends(get_db),
     ):
     return await group.getAllIncompleteGroupsService(current_user, db)
+
+@router.get("/managed/me" ,status_code=status.HTTP_200_OK, description="Get all  groups managed by me")
+async def get_managed_groups_router(
+    current_user = Depends(allow_teachers),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await group.getManagedGroupsService(current_user, db)
+
+@router.get("/all" ,status_code=status.HTTP_200_OK, description="Get all  groups")
+async def get_all_groups_router(
+    current_user = Depends(allow_admin),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await group.getAllGroupsService(db)
