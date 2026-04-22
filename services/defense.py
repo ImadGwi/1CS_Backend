@@ -1,3 +1,4 @@
+from models import Student
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -11,7 +12,10 @@ from utils.paginate import paginate
 from utils.session import has_datetime_conflict
 from models.Paginate import PaginationResult
 from services.management import getManagementService
-
+from models.Group import Group
+from models.Users import UserRole , Student , Teacher
+from  models.Management import Management
+from services.management import getMyManagementsService
 async def createDefenseService(defense: DefenseCreate, db: AsyncSession) -> DefenseResponse:
     # Ensure management exists
     management = await getManagementService(defense.managementId, db)
@@ -152,3 +156,33 @@ async def getAllDefensesService(
         total_pages=total // limit + (1 if total % limit > 0 else 0),
         items=items
     )
+
+
+
+
+async def getMyDefensesService(
+    current_user,
+    db: AsyncSession, 
+    fullJoin: bool = False,
+) -> list[DefenseResponse | DefenseFullJoin]:
+
+    if current_user.role == UserRole.TEACHER:
+
+        mngs= await getMyManagementsService(current_user, db)
+        mng_ids = []
+        for item in mngs:
+            mng_ids.append(item.id)
+    else:
+        BadRequestException("this condition will never happen but if just call me")
+        
+   
+    if fullJoin:
+        query = query.options(selectinload(Defense.management) , selectinload(Defense.room))
+        
+    result = await db.execute(query)
+    defenses = result.scalars().all()
+    if fullJoin:
+        return [DefenseFullJoin.model_validate(defense) for defense in defenses]
+    return [DefenseResponse.model_validate(defense) for defense in defenses]
+
+    

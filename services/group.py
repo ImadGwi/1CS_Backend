@@ -277,7 +277,7 @@ async def getAllIncompleteGroupsService(current_user, db: AsyncSession):
 
 async def getManagedGroupsService(current_user, db: AsyncSession):
     result = await db.execute(
-        ids = select(Management.groupId).where(int(Management.teacherId) == int(current_user.id))
+        select(Management.groupId).where(Management.managerId == current_user.id)
     )
     ids = result.scalars().all()
     groups = await db.execute(
