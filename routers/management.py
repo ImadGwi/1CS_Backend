@@ -1,3 +1,4 @@
+from routers.group import allow_teachers
 from fastapi import APIRouter , Depends , HTTPException , status
 from sqlalchemy.ext.asyncio import AsyncSession
 from db.database import get_db
@@ -13,6 +14,7 @@ router = APIRouter(prefix="/management" , tags=["management"])
 
 allow_read = RoleChecker([UserRole.ADMIN , UserRole.TEACHER , UserRole.STUDENT])
 allow_update = RoleChecker([UserRole.ADMIN , UserRole.TEACHER])
+allow_teachers = RoleChecker([UserRole.TEACHER])
 
 
 @router.get("/all",
@@ -25,6 +27,13 @@ async def get_all_managements_router(
     db: AsyncSession = Depends(get_db),
 ):
     return await management.getAllManagementsService(db)
+
+@router.get("/me" , response_model=List[ManagementResponse])
+async def get_my_managements_router(
+    current_user = Depends(allow_teachers),
+    db: AsyncSession = Depends(get_db),
+):
+    return await management.getMyManagementsService(current_user , db)
 
 @router.get("/{id}" ,
     response_model=ManagementResponseFullJoin ,

@@ -112,3 +112,13 @@ async def deleteManagementService(id: int , db: AsyncSession ):
 
     await db.commit()
     return 
+
+
+
+
+
+async def getMyManagementsService(current_user: User , db: AsyncSession ):
+    managements = await db.execute(select(Management).where((Management.managerId) == (current_user.id)))
+    managements = managements.scalars().all()
+    # print(managements[0].id)
+    return [ManagementResponse.model_validate(management) for management in managements]

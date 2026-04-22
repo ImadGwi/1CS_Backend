@@ -8,6 +8,8 @@ from models.Users import UserRole, User
 from services import defense as defense_service
 from models.Paginate import PaginationResult
 from db.database import get_db
+from typing import List
+
 
 router = APIRouter(
     prefix="/defense",
@@ -52,6 +54,18 @@ async def get_all_defenses(
     db: AsyncSession = Depends(get_db)
 ):
     return await defense_service.getAllDefensesService(db, fullJoin, page, limit)
+
+
+@router.get("/me",
+    response_model=List[DefenseResponse | DefenseFullJoin],
+    description="Get all defenses. Provide fullJoin=true to expand management."
+)
+async def get_my_defenses(
+    fullJoin: Annotated[bool, Query()] = False,
+    current_user: User = Depends(allow_demand),
+    db: AsyncSession = Depends(get_db)
+):
+    return await defense_service.getMyDefensesService(current_user=current_user , db=db, fullJoin=fullJoin)
 
 
 @router.get("/{id}",

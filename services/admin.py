@@ -278,7 +278,28 @@ async def getAllUsersByAnyAttributeService(
 ):
     query = select(User).where(getattr(User, body.attribute) == body.value)
     result = await db.execute(query)
-    user = result.scalar_one_or_none()
+    user = result.scalars().all()
     if not user:
         raise NotFoundException(resource="User")
-    return serialize_user(user)
+
+    users = []
+
+
+    for u in user:
+        users.append({
+            "id": u.id,
+            "fullName": u.fullName,
+            "email": u.email,
+            "role": u.role,
+            "isActive": u.isActive,
+            "studentId": getattr(u, "studentId", None),
+            "promo": getattr(u, "promo", None),
+            "avgNote": getattr(u, "avgNote", None),
+            "rate": getattr(u, "rate", None),
+            "totalAssignedProjects": getattr(u, "totalAssignedProjects", None),
+            "isSuperAdmin": getattr(u, "isSuperAdmin", None),   
+            "groupId": getattr(u, "groupId", None),
+            
+            })
+    return users
+    # return 0
