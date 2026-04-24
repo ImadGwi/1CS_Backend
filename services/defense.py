@@ -185,8 +185,16 @@ async def getMyDefensesService(
         mng_ids = []
         for item in mngs:
             mng_ids.append(item.id)
-    else:
-        BadRequestException("this condition will never happen but if just call me")
+    elif current_user.role == UserRole.STUDENT:
+        groupId = await db.execute(select(Student.groupId).where(Student.id == current_user.id))
+        groupId = groupId.scalar_one_or_none()
+        print(groupId)
+        if not groupId:
+            raise NotFoundException("Group")
+        mng_ids = await db.execute(select(Management.id).where(Management.groupId == groupId))
+        mng_ids = mng_ids.scalars().all()
+        print(mng_ids)
+        
 
     query = select(Defense).where(Defense.managementId.in_(mng_ids))
    

@@ -63,7 +63,7 @@ async def get_all_defenses(
 )
 async def get_my_defenses(
     fullJoin: Annotated[bool, Query()] = False,
-    current_user: User = Depends(allow_teacher),
+    current_user: User = Depends(allow_read),
     db: AsyncSession = Depends(get_db)
 ):
     return await defense_service.getMyDefensesService(current_user=current_user , db=db, fullJoin=fullJoin)
