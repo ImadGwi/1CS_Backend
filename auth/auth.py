@@ -119,6 +119,7 @@ async def get_current_user(
     # 1) Try cache
     cached_user = await UserCache.get_user(user_id)
     if cached_user:
+        cached_user.id = int(cached_user.id)
         return cached_user
 
 
@@ -130,6 +131,7 @@ async def get_current_user(
     if user is None:
         raise NotFoundException(resource="User")
     
+    user.id = int(user.id)
     await UserCache.set_user(user)
     return user
 

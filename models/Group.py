@@ -8,6 +8,7 @@ from enum import Enum
 if TYPE_CHECKING:
     from models.Users import Student
     from models.JoinReq import JoinReq
+    from models.Management import Management
 
 
 class Group(Base):
@@ -30,3 +31,5 @@ class Group(Base):
     )
     join_reqs: Mapped[List["JoinReq"]] = relationship("JoinReq", back_populates="group")
     hopes: Mapped[List["Hope"]] = relationship("Hope", back_populates="group")
+    #1-1
+    managements: Mapped["Management"] = relationship("Management", back_populates="group")

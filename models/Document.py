@@ -1,6 +1,6 @@
 from db.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship 
-from sqlalchemy import String, Integer, Boolean, DateTime , Float , ForeignKey , CheckConstraint , Date 
+from sqlalchemy import String, Integer, Boolean, DateTime , Float , ForeignKey , CheckConstraint , Date  , Enum as SAEnum
 from datetime import datetime , date
 from typing import List, TYPE_CHECKING
 from enum import Enum
@@ -31,7 +31,7 @@ class Document(Base):
     id: Mapped[int] = mapped_column(primary_key=True , index=True , autoincrement=True)
     title: Mapped[str] = mapped_column(String(255))
     content: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    docType: Mapped[DocumentType] = mapped_column(String(30))
+    docType: Mapped[DocumentType] = mapped_column(SAEnum(DocumentType))
     url: Mapped[str] = mapped_column(String(255))
 
     senderId: Mapped[int] = mapped_column(Integer, ForeignKey("users.id") , nullable=False)
