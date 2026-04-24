@@ -212,7 +212,7 @@ async def registerCsvService(current_user: CurrentUser , register: UploadFile , 
 
 async def updatePasswordService(current_user :CurrentUser , update_password : UpdatePassword , db: AsyncSession):
 
-    query = select(User).where(User.id == current_user.id)
+    query = select(User).where(User.id == int(current_user.id))
     result = await db.execute(query)
     user = result.scalar_one_or_none()
 

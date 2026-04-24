@@ -1,12 +1,13 @@
 from pydantic import BaseModel , ConfigDict
 from typing import Optional
 from datetime import datetime
+from models.Document import DocumentType
 
 
 class DocumentBase(BaseModel):
     title: str
     content: Optional[str] = None
-    docType: str
+    docType: DocumentType
     url: str
     extension: str
     
@@ -26,3 +27,9 @@ class DocumentResponse(DocumentBase):
 
     createdAt: datetime
     updatedAt: datetime
+
+
+class DocumentByType(BaseModel):
+    docType: DocumentType
+
+    model_config = ConfigDict(from_attributes=True)

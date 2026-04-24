@@ -5,7 +5,7 @@ from db.database import get_db
 
 from typing import List , Annotated
 
-from schemas.docuemnt import DocumentResponse , DocumentCreate
+from schemas.docuemnt import DocumentResponse , DocumentCreate , DocumentByType
 from models.Paginate import PaginationResult
 
 from auth.auth import CurrentUser , RoleChecker
@@ -58,3 +58,16 @@ async def get_document_by_group_id_router(
     db: AsyncSession = Depends(get_db),
 ):
     return await document.getDocumentByGroupIdService(groupId ,page , page_size , current_user , db)
+
+
+@router.post("/type" ,
+    status_code=status.HTTP_200_OK, 
+    response_model=List[DocumentResponse],
+    description="Get all documents of all group managed by that prof or all documents of a specific type"
+    )
+async def get_document_by_type_router(
+    body: DocumentByType,
+    current_user: Annotated[CurrentUser , Depends(allow_students_teacher)] = None,
+    db: AsyncSession = Depends(get_db),
+):
+    return await document.getDocumentByTypeService(body , current_user , db)
