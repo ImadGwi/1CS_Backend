@@ -21,10 +21,43 @@ async def createDefenseService(defense: DefenseCreate, db: AsyncSession) -> Defe
     management = await getManagementService(defense.managementId, db)
 
     # Validate defenseHead
+   
+    
+    
+    new_defense = Defense(
+        managementId=defense.managementId,
+    )
+    db.add(new_defense)
+    await db.commit()
+    await db.refresh(new_defense)
+    return DefenseResponse.model_validate(new_defense)
+
+async def getDefenseService(db: AsyncSession, id: int, fullJoin: bool = False) -> DefenseResponse | DefenseFullJoin:
+    query = select(Defense).where(Defense.id == id)
+    if fullJoin:
+        query = query.options(selectinload(Defense.management))
+        
+    result = await db.execute(query)
+    defense = result.scalar_one_or_none()
+    if not defense:
+        raise NotFoundException("Defense")
+        
+    if fullJoin:
+        return DefenseFullJoin.model_validate(defense)
+    return DefenseResponse.model_validate(defense)
+
+async def updateDefenseService(db: AsyncSession, id: int, defense: DefenseUpdate) -> DefenseResponse:
+    result = await db.execute(select(Defense).where(Defense.id == id))
+    result = result.scalar_one_or_none()
+    if not result:
+        raise NotFoundException("Defense")
+
+
+
     if defense.defeanseHead:
         head_result = await db.execute(select(Teacher).where(Teacher.id == defense.defeanseHead))
         if not head_result.scalar_one_or_none():
-            raise BadRequestException(detail=f"Defense head ID .")
+            raise NotFoundException("Defense head")
 
     # Validate defenseJury (integrity)
     if defense.defeanseJury:
@@ -50,45 +83,19 @@ async def createDefenseService(defense: DefenseCreate, db: AsyncSession) -> Defe
                 ):
                     raise BadRequestException(detail="Room conflict detected for the given datetime.")
 
-    # Serialize pydantic objects in defeanseJury to generic dicts for JSON
-    dumped_data = defense.model_dump()
-    if dumped_data.get('defeanseJury'):
-        # Just ensure they save correctly as dicts in the JSON field
-        pass 
     
-    new_defense = Defense(**dumped_data)
-    db.add(new_defense)
-    await db.commit()
-    await db.refresh(new_defense)
-    return DefenseResponse.model_validate(new_defense)
 
-async def getDefenseService(db: AsyncSession, id: int, fullJoin: bool = False) -> DefenseResponse | DefenseFullJoin:
-    query = select(Defense).where(Defense.id == id)
-    if fullJoin:
-        query = query.options(selectinload(Defense.management))
-        
-    result = await db.execute(query)
-    defense = result.scalar_one_or_none()
-    if not defense:
-        raise NotFoundException("Defense")
-        
-    if fullJoin:
-        return DefenseFullJoin.model_validate(defense)
-    return DefenseResponse.model_validate(defense)
 
-async def updateDefenseService(db: AsyncSession, id: int, body: DefenseUpdate) -> DefenseResponse:
-    result = await db.execute(select(Defense).where(Defense.id == id))
-    defense = result.scalar_one_or_none()
-    if not defense:
-        raise NotFoundException("Defense")
+
+
         
-    for key, value in body.model_dump(exclude_unset=True).items():
-        setattr(defense, key, value)
+    for key, value in defense.model_dump(exclude_unset=True).items():
+        setattr(result, key, value)
 
     await db.commit()
-    await db.refresh(defense)
+    await db.refresh(result)
     
-    return DefenseResponse.model_validate(defense)
+    return DefenseResponse.model_validate(result)
 
 async def demandDefenseService(db: AsyncSession, id: int, teacherId: int) -> DefenseResponse:
     result = await db.execute(select(Defense).where(Defense.id == id))
@@ -101,9 +108,13 @@ async def demandDefenseService(db: AsyncSession, id: int, teacherId: int) -> Def
     if not teacher:
         raise NotFoundException("Teacher")
 
-    if teacher.id != defense.defeanseHead:
+
+    management = await getManagementService(defense.managementId, db)
+
+    if teacher.id != management.managerId:
         raise BadRequestException("Teacher is not the defense head")
-    
+    if defense.defenseLocation or defense.startDefenseDate or defense.endDefenseDate or defense.masterGrade  or defense.engineerGrade:
+        raise BadRequestException("Defense is already set")
     defense.status = DefenseStatus.PENDING
     await db.commit()
     await db.refresh(defense)
@@ -120,9 +131,11 @@ async def decisionDefenseService(db: AsyncSession, id: int, teacherId: int , bod
     if not teacher:
         raise NotFoundException("Teacher")
 
-    
+    if  defense.status != DefenseStatus.PENDING:
+        raise BadRequestException("Defense status is not pending")
     
     defense.status = body.status
+    defense.reason = body.reason
 
     await db.commit()
     await db.refresh(defense)
@@ -174,7 +187,8 @@ async def getMyDefensesService(
             mng_ids.append(item.id)
     else:
         BadRequestException("this condition will never happen but if just call me")
-        
+
+    query = select(Defense).where(Defense.managementId.in_(mng_ids))
    
     if fullJoin:
         query = query.options(selectinload(Defense.management) , selectinload(Defense.room))

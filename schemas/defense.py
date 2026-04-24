@@ -23,8 +23,10 @@ class DefenseBase(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-class DefenseCreate(DefenseBase):
-    pass
+class DefenseCreate(BaseModel):
+    managementId: int
+    model_config = ConfigDict(from_attributes=True)
+
 
 class DefenseUpdate(BaseModel):
     defeanseHead: Optional[int] = Field(default=None)
@@ -34,6 +36,8 @@ class DefenseUpdate(BaseModel):
     startDefenseDate: Optional[datetime] = Field(default=None)
     endDefenseDate: Optional[datetime] = Field(default=None)
     defenseLocation: Optional[int] = Field(default=None)
+    reason: Optional[str] = Field(default=None)
+    status: Optional[DefenseStatus] = Field(default=None)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -50,5 +54,6 @@ class DefenseFullJoin(DefenseResponse):
     
 class DefenseDecision(BaseModel):
     status: DefenseStatus
+    reason: Optional[str] = Field(default=None)
 
     model_config = ConfigDict(from_attributes=True)
