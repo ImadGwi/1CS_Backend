@@ -18,6 +18,7 @@ async def getManagementService(id: int , db: AsyncSession ):
     management = await db.execute(select(Management).where(Management.id == id)\
         .options(selectinload(Management.group) ,
         selectinload(Management.topic).selectinload(Topic.tags) ,
+        selectinload(Management.topic).selectinload(Topic.owner) ,
         selectinload(Management.teacher)))
     management = management.scalar_one_or_none()
     if not management:

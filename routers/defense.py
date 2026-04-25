@@ -17,7 +17,8 @@ router = APIRouter(
 )
 
 allow_manage = RoleChecker([UserRole.ADMIN])
-allow_demand = RoleChecker([UserRole.TEACHER])
+allow_admin_teacher = RoleChecker([UserRole.ADMIN, UserRole.TEACHER])
+allow_teacher = RoleChecker([UserRole.TEACHER])
 allow_read = RoleChecker([UserRole.TEACHER, UserRole.STUDENT, UserRole.ADMIN])
 
 @router.post("",
@@ -36,7 +37,7 @@ allow_read = RoleChecker([UserRole.TEACHER, UserRole.STUDENT, UserRole.ADMIN])
 )
 async def create_defense(
     body: DefenseCreate,
-    current_user: User = Depends(allow_manage),
+    current_user: User = Depends(allow_teacher),
     db: AsyncSession = Depends(get_db)
 ):
     return await defense_service.createDefenseService(body, db)
@@ -62,7 +63,7 @@ async def get_all_defenses(
 )
 async def get_my_defenses(
     fullJoin: Annotated[bool, Query()] = False,
-    current_user: User = Depends(allow_demand),
+    current_user: User = Depends(allow_read),
     db: AsyncSession = Depends(get_db)
 ):
     return await defense_service.getMyDefensesService(current_user=current_user , db=db, fullJoin=fullJoin)
@@ -85,7 +86,7 @@ async def get_defense(
 async def update_defense(
     id: int,
     body: DefenseUpdate,
-    current_user: User = Depends(allow_manage),
+    current_user: User = Depends(allow_admin_teacher),
     db: AsyncSession = Depends(get_db)
 ):
     return await defense_service.updateDefenseService(db, id, body)
@@ -93,7 +94,7 @@ async def update_defense(
 @router.put("/{id}/demand", response_model=DefenseResponse)
 async def demand_defense(
     id: int,
-    current_user: User = Depends(allow_demand),
+    current_user: User = Depends(allow_teacher),
     db: AsyncSession = Depends(get_db)
 ):
     return await defense_service.demandDefenseService(db, id , current_user.id)
