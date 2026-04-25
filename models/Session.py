@@ -9,9 +9,11 @@ from sqlalchemy.sql import func
 
 class SessionTypes(str , Enum):
     TOPIC_SUBMISSION = "topic_submission"
-    PROJECT_REALISATION = "project_realisation"
     TEAM_FORMATION = "team_formation"
     TOPIC_SELECTION= "topic_selection"
+    PROJECT_REALISATION = "project_realisation"
+    
+    
 
 class Session(Base):
     __tablename__ = "sessions"

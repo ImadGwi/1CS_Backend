@@ -3,13 +3,15 @@ from typing import Annotated
 from error.exceptions import BadRequestException , NotFoundException
 from error.exceptions import UnauthorizedException , BadRequestException 
 
-from sqlalchemy import select , delete
+from sqlalchemy import select , delete, update
 from sqlalchemy.orm import selectinload
 from db.database import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models.Users import User , Student , UserRole
 from models.Group import Group
+from models.Document import Document
+from models.Topic import Topic
 from models.JoinReq import JoinReq , JoinReqStatus , JoinReqType
 from models.Session import SessionTypes
 from models.Management import Management
@@ -105,7 +107,7 @@ async def leaveGroupService(current_user , db: AsyncSession):
         .where(Group.id == student.groupId)
     )
     group = group.scalar_one_or_none()
-
+   
 
     if int(group.leaderId) == int(current_user.id):
         if len(group.students) > 1:
@@ -116,12 +118,34 @@ async def leaveGroupService(current_user , db: AsyncSession):
         else:
             # await db.delete(group)
             #delte req join
+
+            await db.execute(
+                update(Document)
+                .where(Document.groupId == group.id)
+                .values(groupId=None)
+            )
+
+            await db.execute(
+                update(Management)
+                .where(Management.groupId == group.id)
+                .values(groupId=None)
+            )
+
+            await db.execute(
+                update(Topic)
+                .where(Topic.reservedGroup == group.id)
+                .values(reservedGroup=None)
+            )
             await db.execute(
                 delete(JoinReq).where(JoinReq.groupId == group.id)
             )
             await db.execute(
                 delete(JoinReq).where(JoinReq.studentId == student.id)
             )
+            student.groupId = None
+            
+
+            
             await db.delete(group)
             await db.commit()
             return {"message": "Group deleted successfully"}
