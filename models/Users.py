@@ -8,6 +8,7 @@ from enum import Enum
 if TYPE_CHECKING:
     from models.Group import Group
     from models.Topic import Topic
+    from models.Annonce import Annonce
 
 class UserRole(str, Enum):
     SUPER_ADMIN = "super_admin"
@@ -112,6 +113,7 @@ class Teacher(User):
 
 
     # projects: Mapped[List["Project"]] = relationship("Project", back_populates="teacher")
+    # annonces: Mapped[List["Annonce"]] = relationship("Annonce", back_populates="sender")
 
     
 
