@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from models.Users import Student
     from models.JoinReq import JoinReq
     from models.Management import Management
+    from models.Annonce import Annonce
 
 
 class Group(Base):
@@ -33,3 +34,4 @@ class Group(Base):
     hopes: Mapped[List["Hope"]] = relationship("Hope", back_populates="group")
     #1-1
     managements: Mapped["Management"] = relationship("Management", back_populates="group")
+    # annonces: Mapped[List["Annonce"]] = relationship("Annonce", back_populates="group")
