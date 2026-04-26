@@ -15,6 +15,7 @@ from models.Topic import Topic
 from models.JoinReq import JoinReq , JoinReqStatus , JoinReqType
 from models.Session import SessionTypes
 from models.Management import Management
+from models.Annonce import Annonce
 from schemas.group import GroupCreate , GroupResponse
 
 from auth.auth import CurrentUser
@@ -141,6 +142,9 @@ async def leaveGroupService(current_user , db: AsyncSession):
             )
             await db.execute(
                 delete(JoinReq).where(JoinReq.studentId == student.id)
+            )
+            await db.execute(
+                delete(Annonce).where(Annonce.groupId == group.id)
             )
             student.groupId = None
             
