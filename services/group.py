@@ -19,7 +19,7 @@ from models.Annonce import Annonce
 from schemas.group import GroupCreate , GroupResponse
 
 from auth.auth import CurrentUser
-
+from schemas.user import StudentPublic
 from utils.session import is_current_session
 from models.Notifications import Notification , NotificationType
 from schemas.notifications import NotificationResponse , NotificationCreate
@@ -237,7 +237,7 @@ async def getGroupMembersService(current_user , db: AsyncSession):
         select(Student).where(Student.groupId == current_user.groupId)
     )
     students = result.scalars().all()
-    return [StudentResponse.model_validate(student) for student in students]
+    return [StudentPublic.model_validate(student) for student in students]
 
 
 async def deleteGroupService(
