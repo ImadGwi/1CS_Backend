@@ -17,3 +17,4 @@ from .specialty import Specialty , SpecialtyCode
 from .Advance import Advance
 from .Defense import Defense , JuryType
 from .Room import Room
+from .Annonce import Annonce

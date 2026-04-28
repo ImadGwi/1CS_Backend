@@ -14,3 +14,4 @@ from .management import router as management_router
 from .advance import router as advance_router
 from .room import router as room_router
 from .defense import router as defense_router
+from .annonce import router as annonce_router

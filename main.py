@@ -61,7 +61,7 @@ app.add_exception_handler(IntegrityError, integrity_error_handler)
 app.add_exception_handler(Exception, general_exception_handler)
 
 
-
+app.include_router(routers.annonce.router ,prefix=settings.API_PREFIX)
 app.include_router(routers.room.router ,prefix=settings.API_PREFIX)
 app.include_router(routers.defense.router ,prefix=settings.API_PREFIX)
 app.include_router(routers.advance.router ,prefix=settings.API_PREFIX) 
