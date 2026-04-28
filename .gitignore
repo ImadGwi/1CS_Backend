@@ -54,5 +54,6 @@ temp/
 *.orig
 *.txt
 response.json
+*.json
 
 *.sql

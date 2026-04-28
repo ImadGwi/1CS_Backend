@@ -1,187 +1,182 @@
 {
-    "registered": [
+  "registered": [
+    {
+      "fullName": "Amine Benali",
+      "email": "amine.benali@example.com",
+      "role": "student",
+      "password": "LwY84cByn1Rk"
+    },
+    {
+      "fullName": "Sarah Mansouri",
+      "email": "sarah.mansouri@example.com",
+      "role": "student",
+      "password": "Tp9Sju3w7*FI"
+    },
+    {
+      "fullName": "Yacine Ferhat",
+      "email": "yacine.ferhat@example.com",
+      "role": "student",
+      "password": "7oMMKLBp7cQG"
+    },
+    {
+      "fullName": "Ines Bouzid",
+      "email": "ines.bouzid@example.com",
+      "role": "student",
+      "password": "GKhqR2xCqW3o"
+    },
+    {
+      "fullName": "Rayane Kaci",
+      "email": "rayane.kaci@example.com",
+      "role": "student",
+      "password": "XTf^wyg27Oea"
+    },
+    {
+      "fullName": "Lina Zerrouki",
+      "email": "lina.zerrouki@example.com",
+      "role": "student",
+      "password": "rvN7s^ryCLj/"
+    },
+    {
+      "fullName": "Mehdi Belhadj",
+      "email": "mehdi.belhadj@example.com",
+      "role": "student",
+      "password": "QIdZxUn64P6i"
+    },
+    {
+      "fullName": "Aya Guendouz",
+      "email": "aya.guendouz@example.com",
+      "role": "student",
+      "password": "D4xzkSN14j2f"
+    },
+    {
+      "fullName": "Karim Ouali",
+      "email": "karim2.ouali@example.com",
+      "role": "student",
+      "password": "ukpzi6T0Hj83"
+    },
+    {
+      "fullName": "Nour Belabbes",
+      "email": "nour.belabbes@example.com",
+      "role": "student",
+      "password": "Cv9jL4z8517Q"
+    },
+    {
+      "fullName": "Walid Rezag",
+      "email": "walid.rezag@example.com",
+      "role": "student",
+      "password": "m42aw8SFOGEr"
+    },
+    {
+      "fullName": "Asma Belkhir",
+      "email": "asma.belkhir@example.com",
+      "role": "student",
+      "password": "d6UF0R1Lnf@G"
+    },
+    {
+      "fullName": "Omar Bensaci",
+      "email": "omar.bensaci@example.com",
+      "role": "student",
+      "password": "RXMWJwWbkzp>"
+    },
+    {
+      "fullName": "Zakaria Bouchama",
+      "email": "zakaria.bouchama@example.com",
+      "role": "student",
+      "password": "Yd1OFbz3g6q7"
+    },
+    {
+      "fullName": "Kenza Mahfoudi",
+      "email": "kenza.mahfoudi@example.com",
+      "role": "student",
+      "password": "18h68hReiTV3"
+    },
+    {
+      "fullName": "Fares Saidi",
+      "email": "fares.saidi@example.com",
+      "role": "student",
+      "password": "nviJIHChqO0B"
+    },
+    {
+      "fullName": "Bilal Haddad",
+      "email": "bilal.haddad@example.com",
+      "role": "teacher",
+      "password": "8RCsg6:r2dJE"
+    },
+    {
+      "fullName": "Fatima Benabid",
+      "email": "fatima.benabid@example.com",
+      "role": "teacher",
+      "password": "wX09JvM25khm"
+    },
+    {
+      "fullName": "Adel Cheurfa",
+      "email": "adel.cheurfa@example.com",
+      "role": "teacher",
+      "password": "IG9l9}srIKxi"
+    },
+    {
+      "fullName": "Nadia Meziane",
+      "email": "nadia.meziane@example.com",
+      "role": "teacher",
+      "password": "tcpJ37T5BCWF"
+    },
+    {
+      "fullName": "Samir Touati",
+      "email": "samir.touati@example.com",
+      "role": "teacher",
+      "password": "3Qw12Na79WC1"
+    },
+    {
+      "fullName": "Imad Med",
+      "email": "imad.med@example.com",
+      "role": "teacher",
+      "password": "8X30U1Lb1aK`"
+    },
+    {
+      "fullName": "Youssef Ghazaoui",
+      "email": "youssef.ghazaoui@example.com",
+      "role": "teacher",
+      "password": "eIeBc2e6q'8V"
+    },
+    {
+      "fullName": "Selma Djebbar",
+      "email": "selma.djebbar@example.com",
+      "role": "teacher",
+      "password": "b7u93sYRh59z"
+    }
+  ],
+  "skipped": [],
+  "invalid_rows": [
+    {
+      "fullName": "Amira Chikh",
+      "email": "amira.chikh@example.com",
+      "role": "student1",
+      "errors": [
         {
-            //grp2 leader
-            "fullName": "Amine Benali",
-            "email": "amine.benali@example.com",
-            "role": "student",
-            "password": "LwY84cByn1Rk"
-        },
-        {
-            "fullName": "Sarah Mansouri",
-            "email": "sarah.mansouri@example.com",
-            "role": "student",
-            "password": "Tp9Sju3w7*FI"
-        },
-        {
-            "fullName": "Yacine Ferhat",
-            "email": "yacine.ferhat@example.com",
-            "role": "student",
-            "password": "7oMMKLBp7cQG"
-        },
-        {
-            "fullName": "Ines Bouzid",
-            "email": "ines.bouzid@example.com",
-            "role": "student",
-            "password": "GKhqR2xCqW3o"
-        },
-        {
-            "fullName": "Rayane Kaci",
-            "email": "rayane.kaci@example.com",
-            "role": "student",
-            "password": "XTf^wyg27Oea"
-        },
-        {
-            "fullName": "Lina Zerrouki",
-            "email": "lina.zerrouki@example.com",
-            "role": "student",
-            "password": "rvN7s^ryCLj/"
-        },
-        {
-            "fullName": "Mehdi Belhadj",
-            "email": "mehdi.belhadj@example.com",
-            "role": "student",
-            "password": "QIdZxUn64P6i"
-        },
-        {
-            "fullName": "Aya Guendouz",
-            "email": "aya.guendouz@example.com",
-            "role": "student",
-            "password": "D4xzkSN14j2f"
-        },
-        {
-            "fullName": "Karim Ouali",
-            "email": "karim2.ouali@example.com",
-            "role": "student",
-            "password": "ukpzi6T0Hj83"
-        },
-        {
-            "fullName": "Nour Belabbes",
-            "email": "nour.belabbes@example.com",
-            "role": "student",
-            "password": "Cv9jL4z8517Q"
-        },
-        {
-            "fullName": "Walid Rezag",
-            "email": "walid.rezag@example.com",
-            "role": "student",
-            "password": "m42aw8SFOGEr"
-        },
-        {
-            "fullName": "Asma Belkhir",
-            "email": "asma.belkhir@example.com",
-            "role": "student",
-            "password": "d6UF0R1Lnf@G"
-        },
-        {
-            "fullName": "Omar Bensaci",
-            "email": "omar.bensaci@example.com",
-            "role": "student",
-            "password": "RXMWJwWbkzp>"
-        },
-        {
-            "fullName": "Zakaria Bouchama",
-            "email": "zakaria.bouchama@example.com",
-            "role": "student",
-            "password": "Yd1OFbz3g6q7"
-        },
-        {
-            "fullName": "Kenza Mahfoudi",
-            "email": "kenza.mahfoudi@example.com",
-            "role": "student",
-            "password": "18h68hReiTV3"
-        },
-        {
-            "fullName": "Fares Saidi",
-            "email": "fares.saidi@example.com",
-            "role": "student",
-            "password": "nviJIHChqO0B"
-        },
-         {
-            "fullName": "Bilal Haddad",
-            "email": "bilal.haddad@example.com",
-            "role": "teacher",
-            "password": "8RCsg6:r2dJE"
-        },
-        {
-            "fullName": "Fatima Benabid",
-            "email": "fatima.benabid@example.com",
-            "role": "teacher",
-            "password": "wX09JvM25khm"
-        },
-        {
-            "fullName": "Adel Cheurfa",
-            "email": "adel.cheurfa@example.com",
-            "role": "teacher",
-            "password": "IG9l9}srIKxi"
-        },
-        {
-            "fullName": "Nadia Meziane",
-            "email": "nadia.meziane@example.com",
-            "role": "teacher",
-            "password": "tcpJ37T5BCWF"
-        },
-        {
-            "fullName": "Samir Touati",
-            "email": "samir.touati@example.com",
-            "role": "teacher",
-            "password": "3Qw12Na79WC1"
-        },
-        {
-            "fullName": "Imad Med",
-            "email": "imad.med@example.com",
-            "role": "teacher",
-            "password": "8X30U1Lb1aK`"
-        },
-        {
-            "fullName": "Youssef Ghazaoui",
-            "email": "youssef.ghazaoui@example.com",
-            "role": "teacher",
-            "password": "eIeBc2e6q'8V"
-        },
-        {
-            "fullName": "Selma Djebbar",
-            "email": "selma.djebbar@example.com",
-            "role": "teacher",
-            "password": "b7u93sYRh59z"
+          "type": "enum",
+          "loc": ["role"],
+          "msg": "Input should be 'super_admin', 'admin', 'teacher', 'student' or 'company'",
+          "input": "student1",
+          "ctx": {
+            "expected": "'super_admin', 'admin', 'teacher', 'student' or 'company'"
+          },
+          "url": "https://errors.pydantic.dev/2.12/v/enum"
         }
-    ],
-    "skipped": [],
-    "invalid_rows": [
+      ]
+    },
+    {
+      "fullName": "Selma Djebbar",
+      "email": "selma.djebbar@example.com",
+      "role": "teacher",
+      "errors": [
         {
-            "fullName": "Amira Chikh",
-            "email": "amira.chikh@example.com",
-            "role": "student1",
-            "errors": [
-                {
-                    "type": "enum",
-                    "loc": [
-                        "role"
-                    ],
-                    "msg": "Input should be 'super_admin', 'admin', 'teacher', 'student' or 'company'",
-                    "input": "student1",
-                    "ctx": {
-                        "expected": "'super_admin', 'admin', 'teacher', 'student' or 'company'"
-                    },
-                    "url": "https://errors.pydantic.dev/2.12/v/enum"
-                }
-            ]
-        },
-        {
-            "fullName": "Selma Djebbar",
-            "email": "selma.djebbar@example.com",
-            "role": "teacher",
-            "errors": [
-                {
-                    "type": "int_parsing",
-                    "loc": [
-                        "specialtyId"
-                    ],
-                    "msg": "Input should be a valid integer, unable to parse string as an integer",
-                    "input": "",
-                    "url": "https://errors.pydantic.dev/2.12/v/int_parsing"
-                }
-            ]
+          "type": "int_parsing",
+          "loc": ["specialtyId"],
+          "msg": "Input should be a valid integer, unable to parse string as an integer",
+          "input": "",
+          "url": "https://errors.pydantic.dev/2.12/v/int_parsing"
         }
-    ]
+      ]
+    }
+  ]
 }
