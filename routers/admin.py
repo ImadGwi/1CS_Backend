@@ -16,6 +16,7 @@ from error.exceptions import NotFoundException
 
 allow_admins_only = RoleChecker([UserRole.ADMIN , UserRole.SUPER_ADMIN])
 allow_admin_only = RoleChecker([UserRole.ADMIN])
+allow_admin_teacher = RoleChecker([UserRole.ADMIN , UserRole.TEACHER])
 
 router = APIRouter(
     prefix="/admin",
@@ -147,7 +148,7 @@ async def search_teachers_by_email(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=10, ge=1, le=100),
     isActive: bool | None = Query(default=None, description="Filter by active status"),
-    current_user: Annotated[CurrentUser, Depends(allow_admins_only)] = None,
+    current_user: Annotated[CurrentUser, Depends(allow_admin_teacher)] = None,
     db: AsyncSession = Depends(get_db)
 ):
     return await admin.searchTeachersByEmailService(
@@ -167,7 +168,7 @@ async def search_teachers_by_email(
 )
 async def search_teacher_by_exact_email(
     email: EmailStr = Query(),
-    current_user: Annotated[CurrentUser, Depends(allow_admins_only)] = None,
+    current_user: Annotated[CurrentUser, Depends(allow_admin_teacher)] = None,
     db: AsyncSession = Depends(get_db)
 ):
 

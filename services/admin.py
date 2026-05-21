@@ -1,5 +1,5 @@
 from fastapi import UploadFile
-from sqlalchemy import select
+from sqlalchemy import select , func
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Type , List
 from models.Users import User , Student , Teacher , Admin , UserRole ,SuperAdmin, Company
@@ -38,7 +38,7 @@ ROLE_MODEL_MAP: dict[UserRole, Type[User]] = {
 
 
 async def createUserNoCommitService(current_user , register: Register , db: AsyncSession):
-    query = select(User).where(User.email == register.email)
+    query = select(User).where(func.lower(User.email) == register.email.lower())
     result = await db.execute(query)
     user = result.scalar_one_or_none()
 
