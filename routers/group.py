@@ -17,6 +17,7 @@ router = APIRouter(
 allow_students = RoleChecker([UserRole.STUDENT])
 allow_teachers = RoleChecker([UserRole.TEACHER])
 allow_admin = RoleChecker([UserRole.ADMIN])
+allow_admin_teacher = RoleChecker([UserRole.ADMIN , UserRole.TEACHER])
 @router.post("" ,
              status_code=status.HTTP_201_CREATED, 
              description="Create a new group")
@@ -76,7 +77,7 @@ async def get_managed_groups_router(
 
 @router.get("/all" ,status_code=status.HTTP_200_OK, description="Get all  groups")
 async def get_all_groups_router(
-    current_user = Depends(allow_admin),
+    current_user = Depends(allow_admin_teacher),
     db: AsyncSession = Depends(get_db),
     ):
     return await group.getAllGroupsService(db)
