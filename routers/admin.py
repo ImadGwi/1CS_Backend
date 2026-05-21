@@ -3,14 +3,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from db.database import get_db
 from auth.auth import CurrentUser , RoleChecker , CurrentUser2
 from typing import Annotated , List
-from schemas.user import UserListItem , UserPublic
-from models.Users import UserRole , User ,Student
+from schemas.user import UserListItem , UserPublic,TeacherPublic
+from models.Users import UserRole , User ,Student , Teacher
 from models.Paginate import PaginationResult
 from error.exceptions import BadRequestException
 from  services import admin
 from schemas.admin import ChangeStateUser , GetUsersBy , GetUserByAtt
 from schemas.auth import RegisterCsvResponse , Register
 from sqlalchemy import select
+from pydantic import EmailStr
+from error.exceptions import NotFoundException
 
 allow_admins_only = RoleChecker([UserRole.ADMIN , UserRole.SUPER_ADMIN])
 allow_admin_only = RoleChecker([UserRole.ADMIN])
@@ -133,3 +135,45 @@ async def get_user(
     user_dict.pop("_sa_instance_state")
     user_dict.pop("password")
     return user_dict
+
+@router.get(
+    "/teachers/search/by-email",
+    response_model=PaginationResult[TeacherPublic],
+    status_code=status.HTTP_200_OK,
+    description="Search teachers by email (partial match) with pagination"
+)
+async def search_teachers_by_email(
+    email: str = Query(..., min_length=1),
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=10, ge=1, le=100),
+    isActive: bool | None = Query(default=None, description="Filter by active status"),
+    current_user: Annotated[CurrentUser, Depends(allow_admins_only)] = None,
+    db: AsyncSession = Depends(get_db)
+):
+    return await admin.searchTeachersByEmailService(
+        db=db,
+        email=email,
+        page=page,
+        page_size=page_size,
+        isActive=isActive
+    )
+
+
+@router.get(
+    "/teachers/search/by-email/exact",
+    response_model=TeacherPublic,
+    status_code=status.HTTP_200_OK,
+    description="Get a single teacher by exact email match"
+)
+async def search_teacher_by_exact_email(
+    email: EmailStr = Query(),
+    current_user: Annotated[CurrentUser, Depends(allow_admins_only)] = None,
+    db: AsyncSession = Depends(get_db)
+):
+
+    teacher = await admin.searchTeachersByEmailExactService(db=db, email=email)
+    
+    if not teacher:
+        raise NotFoundException(resource=f"Teacher with email {email}")
+    
+    return TeacherPublic.model_validate(teacher)

@@ -303,3 +303,47 @@ async def getAllUsersByAnyAttributeService(
             })
     return users
     # return 0
+
+async def searchTeachersByEmailService(
+    db: AsyncSession,
+    email: str,
+    page: int = 1,
+    page_size: int = 10,
+    isActive: bool | None = None,
+) -> PaginationResult:
+    
+    query = select(Teacher).where(Teacher.role == UserRole.TEACHER)
+    
+    if email and email.strip():
+        search_pattern = f"%{email.strip().lower()}%"
+        query = query.where(Teacher.email.ilike(search_pattern))
+    
+    if isActive is not None:
+        query = query.where(Teacher.isActive == isActive)
+    
+    query = query.order_by(Teacher.email)
+    
+    items, total = await paginate(db, query, page, page_size)
+    
+    serialized_items = [TeacherPublic.model_validate(teacher) for teacher in items]
+    
+    return PaginationResult(
+        page=page,
+        page_size=page_size,
+        total=total,
+        total_pages=(total + page_size - 1) // page_size if total > 0 else 0,
+        items=serialized_items
+    )
+
+
+async def searchTeachersByEmailExactService(
+    db: AsyncSession,
+    email: str,
+) -> Teacher | None:
+    
+    query = select(Teacher).where(
+        Teacher.role == UserRole.TEACHER,
+        Teacher.email == email
+    )
+    result = await db.execute(query)
+    return result.scalar_one_or_none()
