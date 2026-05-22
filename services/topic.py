@@ -346,6 +346,11 @@ async def attachTopicService(
         body.otherManagers = []
     
     body.otherManagers = list(set(body.otherManagers))
+
+    mng = await db.execute(select(Management).where(Management.groupId == body.groupId))
+    mng = mng.scalar_one_or_none()
+    if mng:
+        raise BadRequestException(detail="Group already has a topic assigned")
     
     management = Management(
         groupId=body.groupId,

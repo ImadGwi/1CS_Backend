@@ -25,7 +25,7 @@ allow_students_and_teachers = RoleChecker([UserRole.STUDENT, UserRole.TEACHER])
 async def get_group_messages_router(
     groupId: int,
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=20, ge=1, le=100),
+    page_size: int = Query(default=20, ge=1, le=1000),
     current_user=Depends(allow_students_and_teachers),
     db: AsyncSession = Depends(get_db),
 ):

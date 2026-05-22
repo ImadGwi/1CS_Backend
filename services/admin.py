@@ -11,6 +11,7 @@ from schemas.user import StudentPublic , TeacherPublic , AdminPublic , UserPubli
 
 from schemas.auth import RegisterCsvResponse , Register 
 from schemas.admin import GetUserByAtt
+from utils.password_email import send_password_email
 
 def serialize_user(user: User):
     if isinstance(user, Student):
@@ -61,6 +62,7 @@ async def createUserNoCommitService(current_user , register: Register , db: Asyn
             avgNote=register.avgNote,
             specialtyId=register.specialtyId
         )
+        
     elif register.role == UserRole.TEACHER:
         new_user = Teacher(
             fullName=register.fullName,
@@ -85,6 +87,8 @@ async def createUserNoCommitService(current_user , register: Register , db: Asyn
         raise BadRequestException("Invalid role")
     
     db.add(new_user)
+    await send_password_email(register.email, register.password, register.fullName)
+
 
 
     return new_user
@@ -109,6 +113,7 @@ async def registerService(current_user: CurrentUser , register: Register , db: A
         db=db
     )
     db.add(new_user)
+    await send_password_email(register.email, register.password, register.fullName)
     await db.commit()
     await db.refresh(new_user)
 
@@ -169,6 +174,7 @@ async def registerCsvService(
 
         except ConflictException:
             skipped.append(register_data.email)
+
 
     return RegisterCsvResponse.model_validate({
         "registered": registered,

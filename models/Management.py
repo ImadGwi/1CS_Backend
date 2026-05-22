@@ -39,6 +39,6 @@ class Management(Base):
     teacher: Mapped["Teacher"] = relationship("Teacher")
 
     createdAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
-    updatedAt: Mapped[datetime] = mapped_column(DateTime, onupdate=datetime.now)
+    updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, onupdate=datetime.now )
 
     
