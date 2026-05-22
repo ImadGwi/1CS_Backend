@@ -75,7 +75,7 @@ async def get_all_active_users(
     body : GetUsersBy,
     current_user:CurrentUser,
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=10, ge=1, le=100),
+    page_size: int = Query(default=10, ge=1, le=1000),
     db: AsyncSession = Depends(get_db)
     ):
     if current_user.role == UserRole.ADMIN and body.role in [UserRole.SUPER_ADMIN , UserRole.ADMIN] : 
@@ -146,7 +146,7 @@ async def get_user(
 async def search_teachers_by_email(
     email: str = Query(..., min_length=1),
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=10, ge=1, le=100),
+    page_size: int = Query(default=10, ge=1, le=1000),
     isActive: bool | None = Query(default=None, description="Filter by active status"),
     current_user: Annotated[CurrentUser, Depends(allow_admin_teacher)] = None,
     db: AsyncSession = Depends(get_db)

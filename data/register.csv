@@ -2,6 +2,7 @@ email,fullName,role,birthDate,studentId,avgNote,promo,rate,totalAssignedProjects
 amine.benali@example.com,Amine Benali,student,2001-04-12,S001,15.2,2024,0,0,1
 sarah.mansouri@example.com,Sarah Mansouri,student,2000-09-23,S002,14.8,2024,0,0,1
 yacine.ferhat@example.com,Yacine Ferhat,student,2002-01-17,S003,13.9,2024,0,0,1
+yacine2.ferhat@example.com,Yacine2 Ferhat,student,2002-01-17,S023,13.9,2024,0,0,1
 ines.bouzid@example.com,Ines Bouzid,student,2001-06-30,S004,16.1,2024,0,0,3
 rayane.kaci@example.com,Rayane Kaci,student,1999-12-05,S005,12.7,2024,0,0,1
 lina.zerrouki@example.com,Lina Zerrouki,student,2000-03-11,S006,15.9,2024,0,0,1
@@ -24,3 +25,7 @@ samir.touati@example.com,Samir Touati,teacher,1975-04-21,,0,0,10.0,0,
 imad.med@example.com,Imad Med,teacher,1986-02-28,,0,0,11.0,0,
 youssef.ghazaoui@example.com,Youssef Ghazaoui,teacher,1980-05-15,,0,0,10.0,0,
 selma.djebbar@example.com,Selma Djebbar,teacher,1985-12-10,,0,0,10.0,0,
+imadhello02@gmail.com,Yacine2 Ferhat,student,2002-01-17,S111,13.9,2024,0,0,1
+yacine3.ferhat@example.com,Yacine2 Ferhat,student,2002-01-17,S099,13.9,2024,0,0,1
+yacine2.ferhat@example.com,Yacine2 Ferhat,student,2002-01-17,S083,13.9,2024,0,0,1
+

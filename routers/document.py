@@ -53,7 +53,7 @@ async def get_document_by_id_router(
 async def get_document_by_group_id_router(
     groupId: int,
     page: int = Query(default=1, ge=1),
-    page_size: int = Query(default=10, ge=1, le=100),
+    page_size: int = Query(default=10, ge=1, le=1000),
     current_user: Annotated[CurrentUser , Depends(allow_students_teacher)] = None,
     db: AsyncSession = Depends(get_db),
 ):
