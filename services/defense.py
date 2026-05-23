@@ -123,16 +123,16 @@ async def demandDefenseService(db: AsyncSession, id: int, teacherId: int) -> Def
     await db.refresh(defense)
     return DefenseResponse.model_validate(defense)
 
-async def decisionDefenseService(db: AsyncSession, id: int, teacherId: int , body: DefenseDecision) -> DefenseResponse:
+async def decisionDefenseService(db: AsyncSession, id: int, body: DefenseDecision) -> DefenseResponse:
     result = await db.execute(select(Defense).where(Defense.id == id))
     defense = result.scalar_one_or_none()
     if not defense:
         raise NotFoundException("Defense")
 
-    result = await db.execute(select(Teacher).where(Teacher.id == teacherId))
-    teacher = result.scalar_one_or_none()
-    if not teacher:
-        raise NotFoundException("Teacher")
+    # result = await db.execute(select(Teacher).where(Teacher.id == teacherId))
+    # teacher = result.scalar_one_or_none()
+    # if not teacher:
+    #     raise NotFoundException("Teacher")
 
     if  defense.status != DefenseStatus.PENDING:
         raise BadRequestException("Defense status is not pending")
