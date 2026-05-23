@@ -1,6 +1,6 @@
 from sqlalchemy import select,delete
 from sqlalchemy.ext.asyncio import AsyncSession
-from models.Session import Session 
+from models.Session import Session, SessionTypes 
 from auth.auth import CurrentUser 
 from error.exceptions import NotFoundException , UnauthorizedException , ValidationException
 from schemas.session import SessionCreate,SessionResponse,SessionUpdate
@@ -110,6 +110,19 @@ async def giveSession(
     
     return session
     
+async def getSession_byType(
+        session_type : SessionTypes , 
+        current : CurrentUser , 
+        db : AsyncSession
+) -> SessionResponse :
+    
+    result = await db.execute(select(Session).where(Session.sessionType == session_type))
+    session = result.scalar_one_or_none()
+    
+    if not session:
+        raise NotFoundException(f"Session with type {session_type} not found")
+    
+    return session
 
 async def get_active_sessions(current : CurrentUser , db: AsyncSession) -> list[SessionResponse] :
     

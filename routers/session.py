@@ -7,7 +7,7 @@ from models.Session import Session,SessionTypes
 from auth.auth import CurrentUser , RoleChecker ,UserRole
 
 from schemas.session import SessionCreate,SessionResponse,SessionUpdate 
-from services.session import giveSession,createSession,updateSession,get_active_sessions,cleanup_expired_sessions
+from services.session import getSession_byType, giveSession,createSession,updateSession,get_active_sessions,cleanup_expired_sessions
 
 router = APIRouter(
     tags=["session"],
@@ -38,6 +38,18 @@ async def get_session(
     db : AsyncSession = Depends(get_db)
 ): 
     return await giveSession(session_id=id,current=current_user , db=db)
+
+@router.get("/{type}" , 
+    status_code=status.HTTP_200_OK ,
+    description="Get single Session" , 
+    response_model=SessionResponse)
+
+async def get_session_by_type(
+    type : SessionTypes ,
+    current_user = Depends(allow_read),
+    db : AsyncSession = Depends(get_db)
+): 
+    return await getSession_byType(session_type=type,current=current_user , db=db)
 
 @router.post("/create" , 
     status_code=status.HTTP_201_CREATED ,
