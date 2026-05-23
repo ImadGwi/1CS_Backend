@@ -106,7 +106,7 @@ async def decision_defense(
     current_user: User = Depends(allow_manage),
     db: AsyncSession = Depends(get_db)
 ):
-    return await defense_service.decisionDefenseService(db, id , current_user.id)
+    return await defense_service.decisionDefenseService(db=db , id=id, body=body)
 
 
 @router.delete("/{id}",
