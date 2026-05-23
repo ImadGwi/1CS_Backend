@@ -49,7 +49,6 @@ async def create_session(
     current_user = Depends(allow_admin),
     db : AsyncSession = Depends(get_db)
 ): 
-    await cleanup_expired_sessions(db=db)
     return await createSession(session_obj=data,
         current_user=current_user , 
         db=db)

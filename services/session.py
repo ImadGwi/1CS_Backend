@@ -14,40 +14,48 @@ def same_year_validator(sessionStart: date, sessionEnd: date, year: Year):
     return (sessionStart >= year.startDate and sessionEnd <= year.endDate)
 
 async def createSession(
-        session_obj : SessionCreate ,
-        current_user : CurrentUser ,
-        db : AsyncSession):
-    
-    # result = await db.execute(select(Admin).where(Admin.id == current_user.id))
+        session_obj: SessionCreate,
+        current_user: CurrentUser,
+        db: AsyncSession):
 
-    # admin = result.scalar_one_or_none()
+    # 1. Verify year exists
+    result_year = await db.execute(select(Year).where(Year.id == session_obj.year_id))
+    year = result_year.scalar_one_or_none()
+    if not year:
+        raise NotFoundException("Year doesn't exist")
 
-    # if not admin or admin.role != UserRole.ADMIN : 
-    #     raise UnauthorizedException("the user should be Admin")
-    
-    result2 = await db.execute(select(Year).where(Year.id == session_obj.year_id))
-    
-    year = result2.scalar_one_or_none()
-
-    if not year :
-        raise NotFoundException("Year doesnt exist")
-
-    if not same_year_validator(sessionStart= session_obj.startDate , sessionEnd= session_obj.endDate , year=year) :
+    # 2. Session dates must fall within the university year bounds
+    if not same_year_validator(
+        sessionStart=session_obj.startDate,
+        sessionEnd=session_obj.endDate,
+        year=year
+    ):
         raise ValidationException("Session must be within the university year bounds")
-    
-    
 
-    
+    # 3. ✅ NEW — Each session type must be unique per year (active OR expired)
+    result_dup = await db.execute(
+        select(Session).where(
+            Session.year_id == session_obj.year_id,
+            Session.sessionType == session_obj.sessionType
+        )
+    )
+    existing = result_dup.scalar_one_or_none()
+    if existing:
+        raise ValidationException(
+            f"A '{session_obj.sessionType}' session already exists for this year "
+            f"(id={existing.id}, {existing.startDate} → {existing.endDate})"
+        )
+
+    # 4. Create
     newSession = Session(
-        sessionType = session_obj.sessionType ,
-        startDate = session_obj.startDate ,
-        endDate = session_obj.endDate , 
-        year_id = session_obj.year_id
+        sessionType=session_obj.sessionType,
+        startDate=session_obj.startDate,
+        endDate=session_obj.endDate,
+        year_id=session_obj.year_id
     )
     db.add(newSession)
     await db.commit()
     await db.refresh(newSession)
-
     return newSession
 
 
