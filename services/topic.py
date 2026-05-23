@@ -41,6 +41,7 @@ async def createTopicService(body: TopicCreate , current_user , db: AsyncSession
         title=body.title,
         description=body.description,
         createdBy=current_user.id,
+        coSupervisor=body.coSupervisor,
         isStartUp=body.isStartUp,
         docUrl=body.docUrl,
         status=body.status,
@@ -575,7 +576,7 @@ async def topAvgAttachService(
                     unassigned_groups.append(clean_group)
                     
 
-    # await db.commit()
+    await db.commit()
     #TODO: remove the comment i production i commet it to see result witout write on db
     
     #get all managements with full join

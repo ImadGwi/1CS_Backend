@@ -22,7 +22,7 @@ class TopicTag(Base):
     type: Mapped[TagType] = mapped_column(SAEnum(TagType), nullable=False)
 
     # simple FK — tag belongs to one topic
-    topic_id: Mapped[int] = mapped_column(Integer, ForeignKey("topics.id"), nullable=False)
+    topic_id: Mapped[int] = mapped_column(Integer, ForeignKey("topics.id" , ondelete="CASCADE"), nullable=False)
 
     # relationship back to topic
     topic: Mapped["Topic"] = relationship("Topic", back_populates="tags")

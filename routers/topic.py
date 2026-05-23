@@ -12,6 +12,7 @@ from auth.auth import RoleChecker
 from schemas.topic import TopicCreate , TopicUpdate , GetTopic , TopicResponse , DecisionTopic , TopicTagAdd , TopicTagUpdate , TopicTagResponse , GetTopicsByTags , GetTopicsByOwner
 from schemas.management import ManagementCreate ,  ManagementResponse , ManagementResponseFullJoin , ManagementResponseFullJoinWithUnassigned, AssignOtherManagers
 from services import topic
+from services import group
 
 from error.exceptions import BadRequestException
 
@@ -209,6 +210,7 @@ async def random_attach_router(
     # current_user = Depends(allow_decision),
     db : AsyncSession = Depends(get_db),
     ):
+    await group.auto_create_monome_groups_for_ungrouped_students(db)
     return await topic.randomAttachService( db)
 
 
@@ -224,6 +226,8 @@ async def top_avg_attach_router(
     includeAll: bool = Query(default=False),
     db : AsyncSession = Depends(get_db),
     ):
+    await group.auto_create_monome_groups_for_ungrouped_students(db)
+
     return await topic.topAvgAttachService(db , includeAll)
 
 

@@ -20,11 +20,16 @@ class DefenseBase(BaseModel):
     defenseLocation: Optional[int] = Field(default=None)
     reason: Optional[str] = Field(default=None)
     status: Optional[DefenseStatus] = Field(default=None)
-
+    resume: str
+    justification: str
+    challenges: Optional[str] = Field(default=None)
     model_config = ConfigDict(from_attributes=True)
 
 class DefenseCreate(BaseModel):
     managementId: int
+    resume: str
+    justification: str
+    challenges: Optional[str] = Field(default=None)
     model_config = ConfigDict(from_attributes=True)
 
 
