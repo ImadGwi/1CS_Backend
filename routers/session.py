@@ -39,7 +39,7 @@ async def get_session(
 ): 
     return await giveSession(session_id=id,current=current_user , db=db)
 
-@router.get("/{type}" , 
+@router.get("/sessionType/{type}" , 
     status_code=status.HTTP_200_OK ,
     description="Get single Session" , 
     response_model=SessionResponse)
