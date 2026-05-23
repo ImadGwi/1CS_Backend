@@ -81,3 +81,11 @@ async def get_all_groups_router(
     db: AsyncSession = Depends(get_db),
     ):
     return await group.getAllGroupsService(db)
+
+@router.get("/{groupId}" ,status_code=status.HTTP_200_OK, description="Get a group by id")
+async def get_group_by_id_router(
+    groupId: int,
+    # current_user = Depends(allow_admin_teacher),
+    db: AsyncSession = Depends(get_db),
+    ):
+    return await group.getGroupByIdService(groupId, db)
