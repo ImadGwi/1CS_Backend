@@ -54,6 +54,8 @@ async def delete_group_router(
     return await group.deleteGroupService(current_user , groupId, db)
 
 
+
+
 @router.get("/me" ,status_code=status.HTTP_200_OK, description="Get current user's group and members")
 async def get_my_group_router(
     current_user = Depends(allow_students),

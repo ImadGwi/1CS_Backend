@@ -4,7 +4,7 @@ from datetime import datetime
 
 class RoomBase(BaseModel):
     name: str = Field(..., max_length=50)
-    capacity: int
+    capacity: Optional[int] = None
 
     model_config = ConfigDict(from_attributes=True)
 
