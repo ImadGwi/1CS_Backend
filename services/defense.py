@@ -26,6 +26,9 @@ async def createDefenseService(defense: DefenseCreate, db: AsyncSession) -> Defe
     
     new_defense = Defense(
         managementId=defense.managementId,
+        resume=defense.resume,
+        justification=defense.justification,
+        challenges=defense.challenges
     )
     db.add(new_defense)
     await db.commit()

@@ -325,3 +325,30 @@ async def getAllGroupsService(db: AsyncSession):
     groups = result.scalars().all()
     return [GroupResponse.model_validate(group) for group in groups]
     
+
+async def auto_create_monome_groups_for_ungrouped_students(db: AsyncSession) -> int:
+    students_result = await db.execute(
+        select(Student).where(
+            Student.groupId.is_(None),
+            Student.isActive.is_(True),
+        )
+    )
+    students_without_group = students_result.scalars().all()
+
+    created_count = 0
+    for student in students_without_group:
+        new_group = Group(
+            title=f"Monome {student.studentId}",
+            leaderId=student.id,
+            students=[student],
+        )
+        db.add(new_group)
+        await db.flush()
+
+        student.groupId = new_group.id
+        db.add(student)
+        created_count += 1
+    
+    await db.commit()
+
+    return created_count

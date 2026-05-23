@@ -39,6 +39,7 @@ class Topic(Base):
     createdBy: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"))
     decisionBy: Mapped[int | None] = mapped_column(Integer, ForeignKey("admins.id"), nullable=True)
     manager: Mapped[int | None] = mapped_column(Integer, ForeignKey("teachers.id"), nullable=True)
+    coSupervisor: Mapped[int | None] = mapped_column(Integer, ForeignKey("teachers.id"), nullable=True)
 
     createdAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
     updatedAt: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
@@ -48,7 +49,7 @@ class Topic(Base):
     owner: Mapped["User"] = relationship("User", back_populates="topics", foreign_keys=[createdBy])
     reserved_group: Mapped["Group"] = relationship("Group", foreign_keys=[reservedGroup])
     admin: Mapped["Admin"] = relationship("Admin", back_populates="topics", foreign_keys=[decisionBy])
-    tags: Mapped[List["TopicTag"]] = relationship("TopicTag", back_populates="topic")
+    tags: Mapped[List["TopicTag"]] = relationship("TopicTag", back_populates="topic" , cascade="all, delete-orphan" , passive_deletes=True)
 
     
 

@@ -17,6 +17,7 @@ class TopicBase(BaseModel):
     reservedGroup : Optional[int] = Field(default=None)
     maxGroupNumber: Optional[int] = Field(default=1)
     createdAt : Optional[datetime] = Field(default=None)
+    coSupervisor: Optional[int] = Field(default=None)
     
 
     model_config = ConfigDict(from_attributes=True)
@@ -35,6 +36,7 @@ class TopicUpdate(BaseModel):
     status : Optional[TopicStatus] = Field(default=None)
     reservedGroup : Optional[int] = Field(default=None)
     maxGroupNumber: Optional[int] = Field(default=None)
+    coSupervisor: Optional[int] = Field(default=None)
 
     model_config = ConfigDict(from_attributes=True)
 

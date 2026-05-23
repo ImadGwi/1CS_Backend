@@ -87,7 +87,7 @@ async def createUserNoCommitService(current_user , register: Register , db: Asyn
         raise BadRequestException("Invalid role")
     
     db.add(new_user)
-    await send_password_email(register.email, register.password, register.fullName)
+    # await send_password_email(register.email, register.password, register.fullName)
 
 
 

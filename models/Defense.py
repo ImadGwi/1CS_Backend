@@ -33,6 +33,10 @@ class Defense(Base):
     defeanseHead : Mapped[int | None] = mapped_column(Integer , ForeignKey("teachers.id") , nullable=True)
     defeanseJury : Mapped[list[Dict[str, Any]] | None] = mapped_column(MutableList.as_mutable(JSON) , nullable=True)
 
+    resume: Mapped[str] = mapped_column(String(500))
+    justification: Mapped[str] = mapped_column(String(500))
+    challenges: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
 
     masterGrade: Mapped[float | None] = mapped_column(Float, nullable=True)
     engineerGrade: Mapped[float | None] = mapped_column(Float, nullable=True)
