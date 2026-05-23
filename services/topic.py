@@ -2,7 +2,7 @@
 
 from models.Topic import Topic , TopicStatus
 from schemas.topic import TopicCreate , TopicUpdate , TopicResponse
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Optional , List
@@ -17,7 +17,7 @@ from models.Session import SessionTypes
 from schemas.management import ManagementResponse , ManagementResponseFullJoin , ManagementCreate , ManagementResponseFullJoinWithUnassigned
 from schemas.topic import TopicTagAdd , TopicTagUpdate , TopicTagResponse , GetTopicsByOwner
 from utils.paginate import paginate
-from error.exceptions import BadRequestException , UnauthorizedException
+from error.exceptions import BadRequestException , UnauthorizedException, ConflictException
 from utils.update_model import update_model
 import utils.list_op as list_op
 from utils.session import is_current_session
@@ -237,21 +237,29 @@ async def deleteTopicService(
     if not topic:
         raise NotFoundException("Topic")
 
-
-    if current_user.id != topic.createdBy:
-        UnauthorizedException(detail="Only the owner of topic can delete it  ")
-
     is_owner_pending = (
         current_user.role in (UserRole.TEACHER, UserRole.COMPANY) and
         topic.status == TopicStatus.PENDING and
         topic.createdBy == current_user.id
     )
-    if current_user.role == UserRole.ADMIN or is_owner_pending:
-        await db.delete(topic)
-        await db.commit()
-        return 
-    else:
+
+    if not (current_user.role == UserRole.ADMIN or is_owner_pending):
         raise UnauthorizedException(detail="You are not authorized to delete this topic")
+
+    assigned_management = await db.execute(
+        select(Management).where(Management.topicId == topicId)
+    )
+    if assigned_management.scalar_one_or_none():
+        raise ConflictException(
+            resource="Topic",
+            field="assigned to a group and cannot be deleted",
+        )
+
+    await db.execute(delete(Hope).where(Hope.topicId == topicId))
+    await db.execute(delete(TopicTag).where(TopicTag.topic_id == topicId))
+    await db.delete(topic)
+    await db.commit()
+    return
 
 
 async def decisionTopicService(
@@ -331,6 +339,13 @@ async def attachTopicService(
     group = group.scalar_one_or_none()
     if not group:
         raise NotFoundException(resource="Group")
+
+    existing_topic_management = await db.execute(
+        select(Management).where(Management.topicId == body.topicId)
+    )
+    existing_topic_management = existing_topic_management.scalar_one_or_none()
+    if existing_topic_management:
+        raise BadRequestException(detail="Topic is already assigned to another group")
 
     if topic.actualGroupNumber >= topic.maxGroupNumber:
         raise BadRequestException(detail="Topic is full")
@@ -429,6 +444,13 @@ async def attachTopicNoCommitService(
     if not group:
         return False
 
+    existing_topic_management = await db.execute(
+        select(Management).where(Management.topicId == body.topicId)
+    )
+    existing_topic_management = existing_topic_management.scalar_one_or_none()
+    if existing_topic_management:
+        return False
+
     if topic.actualGroupNumber >= topic.maxGroupNumber:
         return False
     
@@ -450,6 +472,7 @@ async def attachTopicNoCommitService(
 async def randomAttachService(
     # current_user,
     db:AsyncSession,
+    unique_topics_only: bool = False,
     )-> List[ManagementResponse]:
 
     # Fetch ORM objects instead of Response models to allow actualGroupNumber to be updated
@@ -467,11 +490,12 @@ async def randomAttachService(
 
     groups = [g for g in groups if g.id not in assigned_group_ids]
 
-    for topic in topics:
-        topic._available_slots = max(0, topic.maxGroupNumber - topic.actualGroupNumber)
-        
-    duplicated_topics = list_op.duplicate_by_field(topics , "_available_slots" , 0)
-    shuffled_duplicated_topics =  list_op.shuffle_list(duplicated_topics)
+    available_topics = [
+        topic
+        for topic in topics
+        if max(0, topic.maxGroupNumber - topic.actualGroupNumber) > 0
+    ]
+    shuffled_duplicated_topics = list_op.shuffle_list(available_topics)
     shuffled_groups = groups
     # shuffled_groups = list_op.shuffle_list(groups)
 
@@ -496,8 +520,7 @@ async def randomAttachService(
         db.add(management)
         topic.actualGroupNumber += 1
 
-    # await db.commit()
-    #TODO: remove the comment i production i commet it to see result witout write on db
+    await db.commit()
     
     #get all managements with full join
     managements = await db.execute(select(Management)
@@ -573,10 +596,8 @@ async def topAvgAttachService(
                     }
 
                     unassigned_groups.append(clean_group)
-                    
 
-    # await db.commit()
-    #TODO: remove the comment i production i commet it to see result witout write on db
+    await db.commit()
     
     #get all managements with full join
     managements = await db.execute(select(Management)

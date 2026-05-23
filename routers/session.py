@@ -7,7 +7,7 @@ from models.Session import Session,SessionTypes
 from auth.auth import CurrentUser , RoleChecker ,UserRole
 
 from schemas.session import SessionCreate,SessionResponse,SessionUpdate 
-from services.session import giveSession,createSession,updateSession,get_active_sessions,cleanup_expired_sessions
+from services.session import giveSession,createSession,updateSession,get_active_sessions,cleanup_expired_sessions,closeSession
 
 router = APIRouter(
     tags=["session"],
@@ -68,4 +68,17 @@ async def update_session(
     return await updateSession(id=id , 
                     session_obj=data , 
                    current=current_user , 
+                   db=db)
+
+@router.patch("/close/{id}" ,
+    status_code=status.HTTP_202_ACCEPTED ,
+    description="close Session" ,
+    response_model=SessionResponse)
+async def close_session(
+    id : int ,
+    current_user = Depends(allow_admin),
+    db : AsyncSession = Depends(get_db)
+):
+    return await closeSession(id=id,
+                   current=current_user,
                    db=db)

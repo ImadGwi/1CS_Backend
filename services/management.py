@@ -86,6 +86,7 @@ async def updateStatusService(id: int , body: UpdateStatus , db: AsyncSession , 
 
 async def getAllManagementsService(db: AsyncSession):
     managements = await db.execute(select(Management))
+    managements = managements.scalars().all()
     return [ManagementResponse.model_validate(management) for management in managements]
 
 

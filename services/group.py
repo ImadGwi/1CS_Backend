@@ -25,6 +25,31 @@ from models.Notifications import Notification , NotificationType
 from schemas.notifications import NotificationResponse , NotificationCreate
 from services.notification import createNotificationService
 
+async def auto_create_monome_groups_for_ungrouped_students(db: AsyncSession) -> int:
+    students_result = await db.execute(
+        select(Student).where(
+            Student.groupId.is_(None),
+            Student.isActive.is_(True),
+        )
+    )
+    students_without_group = students_result.scalars().all()
+
+    created_count = 0
+    for student in students_without_group:
+        new_group = Group(
+            title=f"Monome {student.studentId}",
+            leaderId=student.id,
+            students=[student],
+        )
+        db.add(new_group)
+        await db.flush()
+
+        student.groupId = new_group.id
+        db.add(student)
+        created_count += 1
+
+    return created_count
+
 async def createGroupService(
     group:GroupCreate,
     current_user,
