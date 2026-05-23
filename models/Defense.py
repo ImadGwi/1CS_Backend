@@ -26,7 +26,7 @@ class Defense(Base):
     __tablename__ = "defenses"
     id: Mapped[int] = mapped_column(primary_key=True , index=True , autoincrement=True)
     managementId: Mapped[int] = mapped_column(Integer, ForeignKey("managements.id"))
-    status : Mapped[DefenseStatus] = mapped_column(SAEnum(DefenseStatus), nullable=True)
+    status : Mapped[DefenseStatus] = mapped_column(SAEnum(DefenseStatus), nullable=True , default=DefenseStatus.PENDING)
 
     reason : Mapped[str | None] = mapped_column(String(100), nullable=True)
 

@@ -352,3 +352,15 @@ async def auto_create_monome_groups_for_ungrouped_students(db: AsyncSession) -> 
     await db.commit()
 
     return created_count
+
+
+async def getGroupByIdService(groupId: int, db: AsyncSession):
+    result = await db.execute(
+        select(Group)
+        .options(selectinload(Group.students))
+        .where(Group.id == groupId)
+    )
+    group = result.scalar_one_or_none()
+    if not group:
+        raise NotFoundException("Group")
+    return GroupResponse.model_validate(group)
