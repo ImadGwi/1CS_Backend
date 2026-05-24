@@ -8,7 +8,7 @@ from models.Users import UserRole, User
 from services import room as room_service
 from models.Paginate import PaginationResult
 from db.database import get_db
-
+from schemas.management import ManagementResponseFullJoin
 router = APIRouter(
     prefix="/room",
     tags=["Room"]
@@ -42,16 +42,7 @@ async def get_all_rooms(
 ):
     return await room_service.getAllRoomsService(db, page, limit)
 
-@router.get("/{id}",
-    response_model=RoomResponse,
-    description="Get a room by id"
-)
-async def get_room(
-    id: int,
-    current_user: User = Depends(allow_read),
-    db: AsyncSession = Depends(get_db)
-):
-    return await room_service.getRoomService(db, id)
+
 
 @router.put("/{id}", response_model=RoomResponse)
 async def update_room(
@@ -93,3 +84,27 @@ async def get_free_rooms(
     db: AsyncSession = Depends(get_db)
 ):
     return await room_service.getFreeRoomsService(db, body)
+
+
+@router.get("/waited-groups",
+    response_model=list[ManagementResponseFullJoin],
+    description="Get all groups that are waiting for room assignment with accepted deffense"
+)
+async def get_waited_groups(
+    # body: RoomFreeRequest,
+    # current_user: User = Depends(allow_read),
+    db: AsyncSession = Depends(get_db)
+):
+    return await room_service.getWaitedGroupsService(db)
+
+
+@router.get("/{id}",
+    response_model=RoomResponse,
+    description="Get a room by id"
+)
+async def get_room(
+    id: int,
+    current_user: User = Depends(allow_read),
+    db: AsyncSession = Depends(get_db)
+):
+    return await room_service.getRoomService(db, id)

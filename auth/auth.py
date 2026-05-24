@@ -106,7 +106,7 @@ async def get_current_user(
     user_id = verify_access_token(token)
 
     if user_id is None:
-        raise NotFoundException(
+        raise UnauthorizedException(
             detail="Invalid authentication credentials",
         )
     try:
