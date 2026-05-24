@@ -1,7 +1,11 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
+from schemas.management import ManagementResponseFullJoin
 from schemas.room import RoomCreate, RoomUpdate, RoomResponse, RoomScheduleResponse, RoomSchedulePeriod, RoomFreeRequest
+from models.Defense import Defense
+from models.Management import Management
 from models.Room import Room
 from error.exceptions import NotFoundException
 from utils.paginate import paginate
@@ -118,3 +122,31 @@ async def getFreeRoomsService(db: AsyncSession, body: RoomFreeRequest) -> list[R
             free_rooms.append(RoomResponse.model_validate(room))
 
     return free_rooms
+
+
+async def getWaitedGroupsService(db: AsyncSession) -> list[ManagementResponseFullJoin]:
+    result = await db.execute(
+        select(Defense)
+        .options(
+            selectinload(Defense.management).selectinload(Management.group),
+            selectinload(Defense.management).selectinload(Management.topic),
+            selectinload(Defense.management).selectinload(Management.teacher),
+        )
+        .where(Defense.defenseLocation.is_(None))
+        .where(Defense.startDefenseDate.is_(None))
+        .where(Defense.endDefenseDate.is_(None))
+    )
+
+    defenses = result.scalars().all()
+
+    waited_managements: list[ManagementResponseFullJoin] = []
+    seen_management_ids: set[int] = set()
+
+    for defense in defenses:
+        management = defense.management
+        if management is None or management.id in seen_management_ids:
+            continue
+        seen_management_ids.add(management.id)
+        waited_managements.append(ManagementResponseFullJoin.model_validate(management))
+
+    return waited_managements
